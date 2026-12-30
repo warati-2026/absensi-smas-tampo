@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Absensi Online SMAS Tampo</title>
+  <meta name="theme-color" content="#0A1628">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            navy: '#0A1628',
+            canvas: '#F4F7FB',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Chart.js & Lucide Icons -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F4F7FB;
+      color: #0F172A;
+    }
+    .sidebar-active {
+      background: linear-gradient(90deg, #2563EB 0%, #1D4ED8 100%);
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    }
+    .kpi-blue { background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); }
+    .kpi-green { background: linear-gradient(135deg, #10B981 0%, #059669 100%); }
+    .kpi-purple { background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%); }
+    .kpi-amber { background: linear-gradient(135deg, #F59E0B 0%, #EA580C 100%); }
+    .kpi-rose { background: linear-gradient(135deg, #0EA5E9 0%, #E11D48 100%); }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white; }
+      .print-full { margin: 0 !important; width: 100% !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none no-print"></div>
+
+  <!-- MODAL PREVIEW UPLOAD CSV / TAMBAH SISWA / SURAT IZIN -->
+  <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+    <div id="modal-content" class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <!-- Dynamic Modal Content -->
+    </div>
+  </div>
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-[#0A1628] relative overflow-hidden">
+    <!-- Decorative gradients -->
+    <div class="absolute -top-32 -left-32 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl"></div>
+    <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl"></div>
+
+    <div class="relative z-10 w-full max-w-md bg-white/95 backdrop-blur rounded-2xl shadow-2xl border border-white/20 p-6 sm:p-8">
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="w-16 h-16 rounded-2xl kpi-blue flex items-center justify-center shadow-lg mb-3">
+          <i data-lucide="graduation-cap" class="w-8 h-8 text-white"></i>
+        </div>
+        <h1 class="text-xl font-extrabold text-slate-900 tracking-wide">ABSENSI ONLINE</h1>
+        <p class="text-sm font-medium text-slate-500">SMAS Tampo • Academic Portal</p>
+        <span id="preview-badge-login" class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> Mode Preview (Data Dummy)
+        </span>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Username</label>
+          <div class="relative">
+            <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="login-username" required placeholder="Masukkan username"
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Password</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="password" id="login-password" required placeholder="Masukkan password"
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+          </div>
+        </div>
+        <button type="submit" id="login-btn"
+          class="w-full py-3 rounded-xl kpi-blue text-white font-bold text-sm shadow-md hover:opacity-95 active:scale-[0.99] transition flex items-center justify-center gap-2">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span>Masuk ke Aplikasi</span>
+        </button>
+      </form>
+
+      <!-- Info Akun Demo untuk Preview -->
+      <div class="mt-6 pt-5 border-t border-slate-200">
+        <p class="text-[11px] font-bold uppercase text-slate-500 mb-2 text-center">Akun Dummy (Klik untuk Isi Cepat)</p>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="fillDemo('superadmin','admin2026')"
+            class="p-2 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 text-left transition">
+            <div class="text-[11px] font-bold text-blue-700">Super Admin</div>
+            <div class="text-[10px] text-slate-500 truncate">superadmin</div>
+          </button>
+          <button type="button" onclick="fillDemo('admin','edudigital')"
+            class="p-2 rounded-xl bg-slate-50 hover:bg-purple-50 border border-slate-200 text-left transition">
+            <div class="text-[11px] font-bold text-purple-700">Admin</div>
+            <div class="text-[10px] text-slate-500 truncate">admin</div>
+          </button>
+          <button type="button" onclick="fillDemo('guru','edudigital')"
+            class="p-2 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 text-left transition">
+            <div class="text-[11px] font-bold text-emerald-700">Guru Piket</div>
+            <div class="text-[10px] text-slate-500 truncate">guru</div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="app-shell" class="hidden min-h-screen flex bg-[#F4F7FB]">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden no-print"></div>
+
+    <!-- SIDEBAR (DARK NAVY #0A1628) -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-[#0A1628] text-slate-300 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shrink-0 no-print">
+      <!-- Brand -->
+      <div class="p-5 flex items-center justify-between border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl kpi-blue flex items-center justify-center shadow">
+            <i data-lucide="graduation-cap" class="w-6 h-6 text-white"></i>
+          </div>
+          <div>
+            <div class="text-sm font-extrabold text-white tracking-wide leading-tight">ABSENSI ONLINE</div>
+            <div class="text-[11px] text-blue-300 font-medium" id="sidebar-school-name">SMAS Tampo</div>
+          </div>
+        </div>
+        <button onclick="toggleSidebar(false)" class="lg:hidden text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+        <button data-page="overview" onclick="navigate('overview')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-white/5 hover:text-white transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Overview</span>
+        </button>
+        <button data-page="absensi" onclick="navigate('absensi')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-white/5 hover:text-white transition">
+          <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+          <span>Input Absensi</span>
+        </button>
+        <button data-page="notifikasi" onclick="navigate('notifikasi')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-white/5 hover:text-white transition">
+          <div class="flex items-center gap-3">
+            <i data-lucide="bell-ring" class="w-4 h-4"></i>
+            <span>Notifikasi Alert</span>
+          </div>
+          <span id="sidebar-alert-badge" class="hidden px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-500 text-white">0</span>
+        </button>
+        <button data-page="siswa" onclick="navigate('siswa')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-white/5 hover:text-white transition">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span>Data Siswa</span>
+        </button>
+        <button data-page="guru" onclick="navigate('guru')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-white/5 hover:text-white transition">
+          <i data-lucide="user-cog" class="w-4 h-4"></i>
+          <span>Manajemen Guru</span>
+        </button>
+        <button data-page="laporan" onclick="navigate('laporan')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-white/5 hover:text-white transition">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+          <span>Laporan Semester</span>
+        </button>
+        <button data-page="pengaturan" onclick="navigate('pengaturan')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-white/5 hover:text-white transition">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+          <span>Pengaturan</span>
+        </button>
+      </nav>
+
+      <!-- Bottom Card: Motivasi + PWA Install + User Info -->
+      <div class="p-3 space-y-2.5 border-t border-white/10">
+        <div class="rounded-xl bg-white/5 border border-white/10 p-3 text-center">
+          <div class="w-8 h-8 mx-auto rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center mb-1.5">
+            <i data-lucide="trophy" class="w-4 h-4"></i>
+          </div>
+          <p class="text-[11px] leading-relaxed text-slate-300 italic">"Disiplin hari ini adalah kunci kesuksesan masa depan siswa SMAS Tampo."</p>
+        </div>
+
+        <button id="pwa-install-btn" onclick="installPWA()" class="hidden w-full flex items-center justify-center gap-2 py-2 rounded-xl bg-blue-600/20 text-blue-300 border border-blue-500/30 hover:bg-blue-600 hover:text-white text-xs font-bold transition">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i> Install Aplikasi
+        </button>
+
+        <div class="flex items-center justify-between gap-2 bg-white/5 rounded-xl px-3 py-2">
+          <div class="min-w-0">
+            <div id="user-display-name" class="text-xs font-bold text-white truncate">Nama User</div>
+            <div id="user-display-role" class="text-[10px] font-semibold uppercase text-blue-400">ROLE</div>
+          </div>
+          <button onclick="logout()" title="Keluar" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="flex-1 flex flex-col min-w-0 print-full">
+
+      <!-- TOP HEADER BAR -->
+      <header class="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-slate-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div>
+            <h1 id="page-title" class="text-lg sm:text-xl font-extrabold text-slate-900 uppercase tracking-wide">OVERVIEW</h1>
+            <p id="page-subtitle" class="text-xs text-slate-500 hidden sm:block">Ringkasan kehadiran siswa per semester</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5 bg-slate-100 rounded-xl px-2.5 py-1.5 border border-slate-200">
+            <span class="text-[10px] font-bold uppercase text-slate-500 hidden sm:inline">Tahun:</span>
+            <select id="filter-tahun" onchange="handleGlobalFilterChange()" class="bg-transparent text-xs font-bold text-slate-800 focus:outline-none">
+              <option value="2025/2026">2025/2026</option>
+              <option value="2026/2027">2026/2027</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-1.5 bg-slate-100 rounded-xl px-2.5 py-1.5 border border-slate-200">
+            <span class="text-[10px] font-bold uppercase text-slate-500 hidden sm:inline">Semester:</span>
+            <select id="filter-semester" onchange="handleGlobalFilterChange()" class="bg-transparent text-xs font-bold text-slate-800 focus:outline-none">
+              <option value="Ganjil">Ganjil</option>
+              <option value="Genap">Genap</option>
+            </select>
+          </div>
+          <button onclick="window.print()" title="Cetak Halaman" class="p-2 rounded-xl kpi-purple text-white shadow hover:opacity-90 transition">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- PAGE CONTAINER -->
+      <main id="main-content" class="flex-1 p-4 sm:p-6 space-y-6 overflow-x-hidden">
+        <!-- Rendered dynamically by JS -->
+      </main>
+
+      <footer class="px-6 py-3 text-center text-[11px] text-slate-400 border-t border-slate-200/70 no-print">
+        Absensi Online SMAS Tampo &copy; 2026 • Sistem Monitoring Kehadiran & Kedisiplinan Siswa
+      </footer>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION ==================== -->
+  <script>
+    // =========================================================================
+    // KONFIGURASI APLIKASI
+    // UBAH IS_PREVIEW KE false JIKA SUDAH DI-DEPLOY DAN DI-HUBUNGKAN KE GAS BACKEND
+    // =========================================================================
+    const IS_PREVIEW = false; // Set default true untuk Canvas Preview dengan Data Dummy
+const API_URL = https://script.google.com/macros/s/AKfycbyoCbyf7cXB8rqJZMHRdUkMKDU5I_YY9YqWiGK5mg9WSwtYv7wZeeylYrYl-l7raYn9/exec
+    // ==================== PWA MANIFEST & SERVICE WORKER ====================
+    (function setupPWA() {
+      const svgIcon = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#0A1628"/><path d="M96 42L32 74l64 32 64-32-64-32zm-44 48v34c0 16 20 26 44 26s44-10 44-26V90l-44 22-44-22z" fill="#2563EB"/></svg>`);
+      const manifest = {
+        name: "Absensi Online SMAS Tampo",
+        short_name: "Absensi SMAS",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#F4F7FB",
+        theme_color: "#0A1628",
+        icons: [{ src: `data:image/svg+xml,${svgIcon}`, sizes: "192x192", type: "image/svg+xml" }]
+      };
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+      document.head.appendChild(manifestLink);
+
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        const swCode = `
+          self.addEventListener('install', e => self.skipWaiting());
+          self.addEventListener('activate', e => e.waitUntil(clients.claim()));
+          self.addEventListener('fetch', e => { e.respondWith(fetch(e.request).catch(() => caches.match(e.request))); });
+        `;
+        try {
+          const blob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+        } catch (err) {}
+      }
+    })();
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById('pwa-install-btn');
+      if (btn) btn.classList.remove('hidden');
+    });
+    function installPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(() => {
+        deferredPrompt = null;
+        document.getElementById('pwa-install-btn')?.classList.add('hidden');
+      });
+    }
+
+    // ==================== STATE & DUMMY DATA ====================
+    const STORAGE_KEY_USER = 'smas_tampo_absensi_user';
+    const STORAGE_KEY_DATA = 'smas_tampo_absensi_data_v1';
+
+    let currentUser = null;
+    let currentPage = 'overview';
+    let donutChartInstance = null;
+    let barChartInstance = null;
+    let pendingCsvRows = [];
+
+    const CLASSES = ['X', 'XI MIA', 'XI IS', 'XII MIA', 'XII IS'];
+
+    function getDefaultDummyState() {
+      const today = new Date().toISOString().split('T')[0];
+      return {
+        pengaturan: {
+          nama_sekolah: 'SMAS Tampo',
+          tahun_pelajaran_aktif: '2026/2027',
+          semester_aktif: 'Ganjil',
+          batas_alpa: 14,
+          batas_bolos: 3
+        },
+        users: [
+          { id_user: 'U1', username: 'superadmin', password: 'admin2026', nama_lengkap: 'Kepala Operator (Super Admin)', role: 'superadmin' },
+          { id_user: 'U2', username: 'admin', password: 'edudigital', nama_lengkap: 'Admin Tata Usaha', role: 'admin' },
+          { id_user: 'U3', username: 'guru', password: 'edudigital', nama_lengkap: 'La Ode Ahmad, S.Pd (Guru Piket)', role: 'guru' },
+          { id_user: 'U4', username: 'piket2', password: 'edudigital', nama_lengkap: 'Wa Ode Siti, S.Pd', role: 'guru' },
+        ],
+        siswa: [
+          { id_siswa: 'S1', nis: '260101', nama_siswa: 'La Ode Muh. Rizky', kelas: 'X', jenis_kelamin: 'L' },
+          { id_siswa: 'S2', nis: '260102', nama_siswa: 'Wa Ode Nurul Aulia', kelas: 'X', jenis_kelamin: 'P' },
+          { id_siswa: 'S3', nis: '260103', nama_siswa: 'Fajar Pratama', kelas: 'X', jenis_kelamin: 'L' },
+          { id_siswa: 'S4', nis: '250201', nama_siswa: 'Siti Rahmawati', kelas: 'XI MIA', jenis_kelamin: 'P' },
+          { id_siswa: 'S5', nis: '250202', nama_siswa: 'Ardian Saputra', kelas: 'XI MIA', jenis_kelamin: 'L' },
+          { id_siswa: 'S6', nis: '250203', nama_siswa: 'Nadia Safitri', kelas: 'XI MIA', jenis_kelamin: 'P' },
+          { id_siswa: 'S7', nis: '250301', nama_siswa: 'Bima Sakti', kelas: 'XI IS', jenis_kelamin: 'L' },
+          { id_siswa: 'S8', nis: '250302', nama_siswa: 'Dewi Lestari', kelas: 'XI IS', jenis_kelamin: 'P' },
+          { id_siswa: 'S9', nis: '250303', nama_siswa: 'Andi Kurniawan', kelas: 'XI IS', jenis_kelamin: 'L' },
+          { id_siswa: 'S10', nis: '240401', nama_siswa: 'Fitri Handayani', kelas: 'XII MIA', jenis_kelamin: 'P' },
+          { id_siswa: 'S11', nis: '240402', nama_siswa: 'Reza Pahlevi', kelas: 'XII MIA', jenis_kelamin: 'L' },
+          { id_siswa: 'S12', nis: '240501', nama_siswa: 'Muh. Ikbal', kelas: 'XII IS', jenis_kelamin: 'L' },
+          { id_siswa: 'S13', nis: '240502', nama_siswa: 'Intan Permata', kelas: 'XII IS', jenis_kelamin: 'P' },
+        ],
+        absensi: [
+          { id_absen: 'A1', tanggal: today, tahun_pelajaran: '2026/2027', semester: 'Ganjil', id_siswa: 'S1', nis: '260101', nama_siswa: 'La Ode Muh. Rizky', kelas: 'X', jam_datang: '07:05', jam_pulang: '13:30', status: 'Hadir', is_bolos: 'Tidak', catatan_guru: '', url_surat_izin: '', dicatat_oleh: 'La Ode Ahmad, S.Pd' },
+          { id_absen: 'A2', tanggal: today, tahun_pelajaran: '2026/2027', semester: 'Ganjil', id_siswa: 'S2', nis: '260102', nama_siswa: 'Wa Ode Nurul Aulia', kelas: 'X', jam_datang: '07:00', jam_pulang: '13:30', status: 'Hadir', is_bolos: 'Tidak', catatan_guru: '', url_surat_izin: '', dicatat_oleh: 'La Ode Ahmad, S.Pd' },
+          { id_absen: 'A3', tanggal: today, tahun_pelajaran: '2026/2027', semester: 'Ganjil', id_siswa: 'S3', nis: '260103', nama_siswa: 'Fajar Pratama', kelas: 'X', jam_datang: '', jam_pulang: '', status: 'Sakit', is_bolos: 'Tidak', catatan_guru: 'Surat keterangan dokter sudah diterima', url_surat_izin: '', dicatat_oleh: 'La Ode Ahmad, S.Pd' },
+          { id_absen: 'A4', tanggal: today, tahun_pelajaran: '2026/2027', semester: 'Ganjil', id_siswa: 'S4', nis: '250201', nama_siswa: 'Siti Rahmawati', kelas: 'XI MIA', jam_datang: '', jam_pulang: '', status: 'Izin', is_bolos: 'Tidak', catatan_guru: 'Izin acara keluarga di Kendari', url_surat_izin: '', dicatat_oleh: 'La Ode Ahmad, S.Pd' },
+          { id_absen: 'A5', tanggal: today, tahun_pelajaran: '2026/2027', semester: 'Ganjil', id_siswa: 'S5', nis: '250202', nama_siswa: 'Ardian Saputra', kelas: 'XI MIA', jam_datang: '07:10', jam_pulang: '', status: 'Hadir', is_bolos: 'Ya', catatan_guru: 'Keluar gerbang saat jam istirahat kedua', url_surat_izin: '', dicatat_oleh: 'La Ode Ahmad, S.Pd' },
+          { id_absen: 'A6', tanggal: today, tahun_pelajaran: '2026/2027', semester: 'Ganjil', id_siswa: 'S7', nis: '250301', nama_siswa: 'Bima Sakti', kelas: 'XI IS', jam_datang: '', jam_pulang: '', status: 'Alpa', is_bolos: 'Tidak', catatan_guru: 'Tidak ada kabar dari orang tua', url_surat_izin: '', dicatat_oleh: 'La Ode Ahmad, S.Pd' },
+          { id_absen: 'A7', tanggal: today, tahun_pelajaran: '2026/2027', semester: 'Ganjil', id_siswa: 'S9', nis: '250303', nama_siswa: 'Andi Kurniawan', kelas: 'XI IS', jam_datang: '', jam_pulang: '', status: 'Alpa', is_bolos: 'Tidak', catatan_guru: 'Sudah ditegur wali kelas', url_surat_izin: '', dicatat_oleh: 'La Ode Ahmad, S.Pd' },
+          { id_absen: 'A8', tanggal: today, tahun_pelajaran: '2026/2027', semester: 'Ganjil', id_siswa: 'S10', nis: '240401', nama_siswa: 'Fitri Handayani', kelas: 'XII MIA', jam_datang: '06:58', jam_pulang: '13:30', status: 'Hadir', is_bolos: 'Tidak', catatan_guru: '', url_surat_izin: '', dicatat_oleh: 'La Ode Ahmad, S.Pd' },
+          { id_absen: 'A9', tanggal: today, tahun_pelajaran: '2026/2027', semester: 'Ganjil', id_siswa: 'S12', nis: '240501', nama_siswa: 'Muh. Ikbal', kelas: 'XII IS', jam_datang: '07:12', jam_pulang: '', status: 'Hadir', is_bolos: 'Ya', catatan_guru: 'Bolos jam ke-6 pelajaran Ekonomi', url_surat_izin: '', dicatat_oleh: 'La Ode Ahmad, S.Pd' },
+        ],
+        notifikasi: [
+          {
+            id_notif: 'N1', tanggal: today, tahun_pelajaran: '2026/2027', semester: 'Ganjil',
+            id_siswa: 'S7', nama_siswa: 'Bima Sakti', kelas: 'XI IS',
+            jenis_alert: 'Ambang Alpa', total_kejadian: 14,
+            pesan: 'Telah mencapai ambang batas 14 kali tidak hadir (Alpa) semester ini. Segera koordinasi dengan Wali Kelas & BK.',
+            status_baca: 'Belum'
+          },
+          {
+            id_notif: 'N2', tanggal: today, tahun_pelajaran: '2026/2027', semester: 'Ganjil',
+            id_siswa: 'S5', nama_siswa: 'Ardian Saputra', kelas: 'XI MIA',
+            jenis_alert: 'Ambang Bolos', total_kejadian: 3,
+            pesan: 'Telah mencapai ambang batas 3 kali bolos pada jam pelajaran. Mohon tindakan pembinaan guru piket.',
+            status_baca: 'Belum'
+          },
+          {
+            id_notif: 'N3', tanggal: today, tahun_pelajaran: '2026/2027', semester: 'Ganjil',
+            id_siswa: 'S12', nama_siswa: 'Muh. Ikbal', kelas: 'XII IS',
+            jenis_alert: 'Ambang Bolos', total_kejadian: 4,
+            pesan: 'Melewati ambang batas bolos (4 kali). Perlu panggilan orang tua.',
+            status_baca: 'Belum'
+          }
+        ]
+      };
+    }
+
+    let appState = getDefaultDummyState();
+
+    function saveLocalState() {
+      if (IS_PREVIEW) {
+        try { localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(appState)); } catch (e) {}
+      }
+    }
+
+    function loadLocalState() {
+      if (IS_PREVIEW) {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY_DATA);
+          if (saved) appState = JSON.parse(saved);
+        } catch (e) {}
+      }
+    }
+
+    // ==================== TOAST & MODAL HELPERS ====================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        warning: 'bg-amber-500 text-white',
+        info: 'bg-blue-600 text-white'
+      };
+      const icons = { success: 'check-circle', error: 'alert-circle', warning: 'alert-triangle', info: 'info' };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-semibold transform transition-all duration-300 ${colors[type] || colors.info}`;
+      el.innerHTML = `<i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+      container.appendChild(el);
+      lucide.createIcons();
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(20px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function openModal(htmlContent, maxWidthClass = 'max-w-2xl') {
+      const overlay = document.getElementById('modal-overlay');
+      const content = document.getElementById('modal-content');
+      content.className = `bg-white rounded-2xl shadow-2xl border border-slate-200 w-full ${maxWidthClass} max-h-[90vh] flex flex-col overflow-hidden`;
+      content.innerHTML = htmlContent;
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('modal-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    // ==================== GAS BACKEND CALL WRAPPER ====================
+    function callGAS(fnName, payload, onSuccess, onError) {
+      if (IS_PREVIEW || typeof google === 'undefined' || !google.script) {
+        onSuccess && onSuccess(null);
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(res => onSuccess && onSuccess(res))
+        .withFailureHandler(err => {
+          showToast(err.message || 'Gagal menghubungi server', 'error');
+          onError && onError(err);
+        })[fnName](payload);
+    }
+
+    // ==================== AUTHENTICATION ====================
+    function fillDemo(u, p) {
+      document.getElementById('login-username').value = u;
+      document.getElementById('login-password').value = p;
+    }
+
+    document.getElementById('login-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const username = document.getElementById('login-username').value.trim();
+      const password = document.getElementById('login-password').value.trim();
+      const btn = document.getElementById('login-btn');
+      btn.disabled = true;
+
+      if (IS_PREVIEW) {
+        loadLocalState();
+        const found = appState.users.find(u => u.username === username && u.password === password);
+        btn.disabled = false;
+        if (found) {
+          currentUser = found;
+          localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(found));
+          enterApp();
+          showToast(`Selamat datang, ${found.nama_lengkap}!`, 'success');
+        } else {
+          showToast('Username atau password salah!', 'error');
+        }
+      } else {
+        callGAS('loginUser', { username, password }, (res) => {
+          btn.disabled = false;
+          if (res && res.success) {
+            currentUser = res.user;
+            localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(res.user));
+            loadGASInitialData(() => {
+              enterApp();
+              showToast(`Selamat datang, ${res.user.nama_lengkap}!`, 'success');
+            });
+          } else {
+            showToast((res && res.message) || 'Login gagal!', 'error');
+          }
+        }, () => { btn.disabled = false; });
+      }
+    });
+
+    function loadGASInitialData(cb) {
+      callGAS('getInitialData', null, (res) => {
+        if (res && res.success) {
+          appState = res.data;
+        }
+        cb && cb();
+      });
+    }
+
+    function logout() {
+      localStorage.removeItem(STORAGE_KEY_USER);
+      currentUser = null;
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('login-password').value = '';
+    }
+
+    function enterApp() {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('user-display-name').textContent = currentUser.nama_lengkap;
+      document.getElementById('user-display-role').textContent = currentUser.role.toUpperCase();
+      document.getElementById('sidebar-school-name').textContent = appState.pengaturan.nama_sekolah || 'SMAS Tampo';
+      document.getElementById('filter-tahun').value = appState.pengaturan.tahun_pelajaran_aktif || '2026/2027';
+      document.getElementById('filter-semester').value = appState.pengaturan.semester_aktif || 'Ganjil';
+      updateAlertBadge();
+      navigate('overview');
+    }
+
+    function toggleSidebar(show) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (show) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function updateAlertBadge() {
+      const tahun = document.getElementById('filter-tahun').value;
+      const sem = document.getElementById('filter-semester').value;
+      const unread = appState.notifikasi.filter(n => n.status_baca !== 'Sudah' && n.tahun_pelajaran === tahun && n.semester === sem).length;
+      const badge = document.getElementById('sidebar-alert-badge');
+      if (unread > 0) {
+        badge.textContent = unread;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function handleGlobalFilterChange() {
+      updateAlertBadge();
+      renderCurrentPage();
+    }
+
+    function navigate(page) {
+      currentPage = page;
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('sidebar-active', btn.dataset.page === page);
+      });
+      toggleSidebar(false);
+      renderCurrentPage();
+    }
+
+    function renderCurrentPage() {
+      const titles = {
+        overview: ['OVERVIEW', 'Ringkasan performa & statistik kehadiran siswa'],
+        absensi: ['INPUT ABSENSI HARIAN', 'Catat datang, pulang, sakit, izin, alpa, bolos & surat izin'],
+        notifikasi: ['NOTIFIKASI ALERT', 'Peringatan ambang batas tidak hadir (Alpa) & bolos'],
+        siswa: ['DATA SISWA', 'Daftar siswa aktif per kelas'],
+        guru: ['MANAJEMEN GURU', 'Kelola akun guru piket & admin'],
+        laporan: ['LAPORAN SEMESTER', 'Rekapitulasi kehadiran siswa per semester'],
+        pengaturan: ['PENGATURAN SISTEM', 'Konfigurasi sekolah, tahun pelajaran & ambang batas']
+      };
+      const [t, s] = titles[currentPage] || ['DASHBOARD', ''];
+      document.getElementById('page-title').textContent = t;
+      document.getElementById('page-subtitle').textContent = s;
+
+      const main = document.getElementById('main-content');
+      if (currentPage === 'overview') renderOverview(main);
+      else if (currentPage === 'absensi') renderAbsensi(main);
+      else if (currentPage === 'notifikasi') renderNotifikasi(main);
+      else if (currentPage === 'siswa') renderSiswa(main);
+      else if (currentPage === 'guru') renderGuru(main);
+      else if (currentPage === 'laporan') renderLaporan(main);
+      else if (currentPage === 'pengaturan') renderPengaturan(main);
+
+      lucide.createIcons();
+    }
+
+    // ==================== 1. OVERVIEW PAGE ====================
+    function renderOverview(container) {
+      const tahun = document.getElementById('filter-tahun').value;
+      const sem = document.getElementById('filter-semester').value;
+      const filteredAbs = appState.absensi.filter(a => a.tahun_pelajaran === tahun && a.semester === sem);
+      const totalSiswa = appState.siswa.length;
+      const countHadir = filteredAbs.filter(a => a.status === 'Hadir').length;
+      const countIzin = filteredAbs.filter(a => a.status === 'Izin').length;
+      const countSakit = filteredAbs.filter(a => a.status === 'Sakit').length;
+      const countAlpa = filteredAbs.filter(a => a.status === 'Alpa').length;
+      const countBolos = filteredAbs.filter(a => a.is_bolos === 'Ya').length;
+      const totalRecords = filteredAbs.length || 1;
+      const pctHadir = ((countHadir / totalRecords) * 100).toFixed(1);
+
+      const alerts = appState.notifikasi.filter(n => n.tahun_pelajaran === tahun && n.semester === sem).slice(0, 5);
+
+      const classStats = CLASSES.map(kls => {
+        const jmlSiswa = appState.siswa.filter(s => s.kelas === kls).length;
+        const absKls = filteredAbs.filter(a => a.kelas === kls);
+        const h = absKls.filter(a => a.status === 'Hadir').length;
+        const i = absKls.filter(a => a.status === 'Izin').length;
+        const s = absKls.filter(a => a.status === 'Sakit').length;
+        const al = absKls.filter(a => a.status === 'Alpa').length;
+        const b = absKls.filter(a => a.is_bolos === 'Ya').length;
+        const pct = absKls.length ? Math.round((h / absKls.length) * 100) : 100;
+        const hasAlert = appState.notifikasi.some(n => n.kelas === kls && n.status_baca !== 'Sudah' && n.tahun_pelajaran === tahun && n.semester === sem);
+        return { kls, jmlSiswa, h, i, s, al, b, pct, hasAlert };
+      });
+
+      container.innerHTML = `
+        <!-- 5 KPI CARDS GRADIEN -->
+        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
+          <div class="kpi-blue rounded-2xl p-4 text-white shadow-md flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+              <i data-lucide="users" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold uppercase opacity-90 tracking-wider">Total Siswa</div>
+              <div class="text-2xl font-extrabold leading-tight">${totalSiswa}</div>
+              <div class="text-[10px] opacity-80">Aktif • ${CLASSES.length} Kelas</div>
+            </div>
+          </div>
+
+          <div class="kpi-green rounded-2xl p-4 text-white shadow-md flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+              <i data-lucide="user-check" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold uppercase opacity-90 tracking-wider">Hadir / Datang</div>
+              <div class="text-2xl font-extrabold leading-tight">${countHadir}</div>
+              <div class="text-[10px] opacity-80">${pctHadir}% dari tercatat</div>
+            </div>
+          </div>
+
+          <div class="kpi-purple rounded-2xl p-4 text-white shadow-md flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+              <i data-lucide="file-text" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold uppercase opacity-90 tracking-wider">Izin</div>
+              <div class="text-2xl font-extrabold leading-tight">${countIzin}</div>
+              <div class="text-[10px] opacity-80">Tercatat semester ini</div>
+            </div>
+          </div>
+
+          <div class="kpi-amber rounded-2xl p-4 text-white shadow-md flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+              <i data-lucide="thermometer" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold uppercase opacity-90 tracking-wider">Sakit</div>
+              <div class="text-2xl font-extrabold leading-tight">${countSakit}</div>
+              <div class="text-[10px] opacity-80">Dengan/tanpa surat</div>
+            </div>
+          </div>
+
+          <div class="kpi-rose rounded-2xl p-4 text-white shadow-md flex items-center gap-3.5 col-span-2 md:col-span-1">
+            <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+              <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold uppercase opacity-90 tracking-wider">Alpa & Bolos</div>
+              <div class="text-2xl font-extrabold leading-tight">${countAlpa + countBolos}</div>
+              <div class="text-[10px] opacity-80">${countAlpa} Alpa • ${countBolos} Bolos</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 KOLOM: DONUT | BAR | PERINGATAN AMBANG BATAS -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Donut Chart -->
+          <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
+            <h2 class="text-xs font-extrabold uppercase text-slate-700 tracking-wide mb-4">Distribusi Kehadiran</h2>
+            <div class="relative h-56 flex items-center justify-center">
+              <canvas id="donutChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Bar Chart -->
+          <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
+            <h2 class="text-xs font-extrabold uppercase text-slate-700 tracking-wide mb-4">Persentase Hadir per Kelas</h2>
+            <div class="relative h-56">
+              <canvas id="barChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Widget Daftar Peringatan Ambang Batas -->
+          <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-xs font-extrabold uppercase text-slate-700 tracking-wide flex items-center gap-1.5">
+                <i data-lucide="bell-ring" class="w-4 h-4 text-rose-500"></i> Peringatan Ambang Batas
+              </h2>
+              <button onclick="navigate('notifikasi')" class="text-[11px] font-bold text-blue-600 hover:underline">Lihat Semua</button>
+            </div>
+            <div class="space-y-2.5 flex-1 overflow-y-auto max-h-56">
+              ${alerts.length === 0 ? `<div class="text-center py-8 text-xs text-slate-400">Tidak ada siswa melewati ambang batas.</div>` :
+                alerts.map(a => `
+                  <div class="flex items-center justify-between p-2.5 rounded-xl bg-rose-50/70 border border-rose-100">
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold text-slate-800 truncate">${a.nama_siswa}</div>
+                      <div class="text-[10px] text-slate-500">Kelas ${a.kelas} • ${a.jenis_alert}</div>
+                    </div>
+                    <span class="shrink-0 px-2 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-extrabold">
+                      ${a.total_kejadian}x
+                    </span>
+                  </div>
+                `).join('')
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- TABEL RINGKASAN PER KELAS -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h2 class="text-xs font-extrabold uppercase text-slate-800 tracking-wide">Ringkasan Kehadiran per Kelas (${tahun} - ${sem})</h2>
+            <span class="text-[11px] font-medium text-slate-500">Ambang: Alpa &ge; ${appState.pengaturan.batas_alpa} | Bolos &ge; ${appState.pengaturan.batas_bolos}</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-[#0F172A] text-white text-[11px] font-bold uppercase tracking-wider">
+                  <th class="px-4 py-3">Kelas</th>
+                  <th class="px-4 py-3 text-center">Jml Siswa</th>
+                  <th class="px-4 py-3 text-center">Hadir</th>
+                  <th class="px-4 py-3 text-center">Izin</th>
+                  <th class="px-4 py-3 text-center">Sakit</th>
+                  <th class="px-4 py-3 text-center">Alpa</th>
+                  <th class="px-4 py-3 text-center">Bolos</th>
+                  <th class="px-4 py-3 text-center">% Hadir</th>
+                  <th class="px-4 py-3 text-center">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-xs">
+                ${classStats.map(c => `
+                  <tr class="hover:bg-slate-50 transition">
+                    <td class="px-4 py-3 font-bold text-slate-900">${c.kls}</td>
+                    <td class="px-4 py-3 text-center font-medium">${c.jmlSiswa}</td>
+                    <td class="px-4 py-3 text-center font-semibold text-emerald-600">${c.h}</td>
+                    <td class="px-4 py-3 text-center font-semibold text-purple-600">${c.i}</td>
+                    <td class="px-4 py-3 text-center font-semibold text-amber-600">${c.s}</td>
+                    <td class="px-4 py-3 text-center font-semibold text-rose-600">${c.al}</td>
+                    <td class="px-4 py-3 text-center font-semibold text-orange-600">${c.b}</td>
+                    <td class="px-4 py-3 text-center font-bold">${c.pct}%</td>
+                    <td class="px-4 py-3 text-center">
+                      ${c.hasAlert
+                        ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">Peringatan</span>`
+                        : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">Aman</span>`
+                      }
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      // Render Charts
+      setTimeout(() => {
+        if (donutChartInstance) donutChartInstance.destroy();
+        if (barChartInstance) barChartInstance.destroy();
+
+        const donutCtx = document.getElementById('donutChart')?.getContext('2d');
+        if (donutCtx) {
+          donutChartInstance = new Chart(donutCtx, {
+            type: 'doughnut',
+            data: {
+              labels: ['Hadir', 'Izin', 'Sakit', 'Alpa', 'Bolos'],
+              datasets: [{
+                data: [countHadir || 1, countIzin, countSakit, countAlpa, countBolos],
+                backgroundColor: ['#10B981', '#7C3AED', '#F59E0B', '#EF4444', '#0EA5E9'],
+                borderWidth: 2,
+                borderColor: '#FFFFFF'
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '62%',
+              plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 11, family: 'Plus Jakarta Sans' } } } }
+            }
+          });
+        }
+
+        const barCtx = document.getElementById('barChart')?.getContext('2d');
+        if (barCtx) {
+          barChartInstance = new Chart(barCtx, {
+            type: 'bar',
+            data: {
+              labels: classStats.map(c => c.kls),
+              datasets: [{
+                label: '% Hadir',
+                data: classStats.map(c => c.pct),
+                backgroundColor: ['#2563EB', '#10B981', '#7C3AED', '#F59E0B', '#0EA5E9'],
+                borderRadius: 8
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: { y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } } },
+              plugins: { legend: { display: false } }
+            }
+          });
+        }
+      }, 50);
+    }
+
+    // ==================== 2. INPUT ABSENSI HARIAN ====================
+    let absensiDraft = {};
+    let selectedAbsDate = new Date().toISOString().split('T')[0];
+    let selectedAbsKelas = 'X';
+
+    function renderAbsensi(container) {
+      const siswaKelas = appState.siswa.filter(s => s.kelas === selectedAbsKelas);
+      const tahun = document.getElementById('filter-tahun').value;
+      const sem = document.getElementById('filter-semester').value;
+
+      siswaKelas.forEach(s => {
+        const existing = appState.absensi.find(a => a.tanggal === selectedAbsDate && a.id_siswa === s.id_siswa && a.tahun_pelajaran === tahun && a.semester === sem);
+        if (!absensiDraft[s.id_siswa]) {
+          absensiDraft[s.id_siswa] = existing ? { ...existing } : {
+            id_siswa: s.id_siswa, nis: s.nis, nama_siswa: s.nama_siswa, kelas: s.kelas,
+            tanggal: selectedAbsDate, tahun_pelajaran: tahun, semester: sem,
+            jam_datang: '', jam_pulang: '', status: 'Hadir', is_bolos: 'Tidak',
+            catatan_guru: '', url_surat_izin: ''
+          };
+        }
+      });
+
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Tanggal</label>
+              <input type="date" value="${selectedAbsDate}" onchange="selectedAbsDate=this.value; absensiDraft={}; renderCurrentPage();"
+                class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Pilih Kelas</label>
+              <select onchange="selectedAbsKelas=this.value; absensiDraft={}; renderCurrentPage();"
+                class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                ${CLASSES.map(k => `<option value="${k}" ${k===selectedAbsKelas?'selected':''}>Kelas ${k}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <button onclick="saveAbsensiBatchUI()" class="px-5 py-2.5 rounded-xl kpi-blue text-white text-xs font-bold shadow-md hover:opacity-95 flex items-center gap-2">
+            <i data-lucide="save" class="w-4 h-4"></i> Simpan Absensi Kelas ${selectedAbsKelas}
+          </button>
+        </div>
+
+        <div class="space-y-3">
+          ${siswaKelas.map(s => {
+            const d = absensiDraft[s.id_siswa];
+            return `
+              <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div class="text-sm font-extrabold text-slate-900">${s.nama_siswa}</div>
+                    <div class="text-[11px] text-slate-500 font-medium">NIS: ${s.nis} • Kelas ${s.kelas}</div>
+                  </div>
+                  <!-- Tombol Status Cepat -->
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    ${['Hadir','Sakit','Izin','Alpa'].map(st => {
+                      const activeColors = {
+                        Hadir: 'bg-emerald-600 text-white border-emerald-600',
+                        Sakit: 'bg-amber-500 text-white border-amber-500',
+                        Izin: 'bg-purple-600 text-white border-purple-600',
+                        Alpa: 'bg-rose-600 text-white border-rose-600'
+                      };
+                      const isAct = d.status === st;
+                      return `<button type="button" onclick="setAbsStatus('${s.id_siswa}','${st}')"
+                        class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${isAct ? activeColors[st] : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">${st}</button>`;
+                    }).join('')}
+                    <label class="ml-1 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-orange-200 bg-orange-50 text-orange-700 text-xs font-bold cursor-pointer">
+                      <input type="checkbox" ${d.is_bolos==='Ya'?'checked':''} onchange="absensiDraft['${s.id_siswa}'].is_bolos=this.checked?'Ya':'Tidak';" class="rounded text-orange-600">
+                      Bolos
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Baris Jam Datang/Pulang, Catatan, Upload Surat Izin -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-2 border-t border-slate-100">
+                  <div class="md:col-span-2 flex items-center gap-2">
+                    <div class="flex-1">
+                      <label class="block text-[10px] font-bold uppercase text-slate-400">Datang</label>
+                      <input type="time" value="${d.jam_datang||''}" onchange="absensiDraft['${s.id_siswa}'].jam_datang=this.value;"
+                        class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs">
+                    </div>
+                    <div class="flex-1">
+                      <label class="block text-[10px] font-bold uppercase text-slate-400">Pulang</label>
+                      <input type="time" value="${d.jam_pulang||''}" onchange="absensiDraft['${s.id_siswa}'].jam_pulang=this.value;"
+                        class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs">
+                    </div>
+                  </div>
+                  <div class="md:col-span-6">
+                    <label class="block text-[10px] font-bold uppercase text-slate-400">Catatan Tambahan Guru Piket</label>
+                    <input type="text" placeholder="Tulis alasan tidak hadir / keterangan bolos..." value="${d.catatan_guru||''}"
+                      onchange="absensiDraft['${s.id_siswa}'].catatan_guru=this.value;"
+                      class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  </div>
+                  <div class="md:col-span-4 flex items-end gap-2">
+                    <div class="flex-1">
+                      <label class="block text-[10px] font-bold uppercase text-slate-400">Foto / Surat Izin</label>
+                      <input type="file" accept="image/*,.pdf" onchange="handleSuratUpload(event, '${s.id_siswa}')"
+                        class="w-full text-[11px] text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                    </div>
+                    ${d.url_surat_izin ? `<button type="button" onclick="previewSurat('${s.id_siswa}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-100 text-emerald-700 text-[11px] font-bold shrink-0">Lihat</button>` : ''}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function setAbsStatus(idSiswa, status) {
+      absensiDraft[idSiswa].status = status;
+      if (status === 'Hadir' && !absensiDraft[idSiswa].jam_datang) {
+        const now = new Date();
+        absensiDraft[idSiswa].jam_datang = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      }
+      renderCurrentPage();
+    }
+
+    function handleSuratUpload(event, idSiswa) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        showToast('Ukuran file maksimal 2MB!', 'warning');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        absensiDraft[idSiswa].url_surat_izin = e.target.result;
+        showToast('Surat izin berhasil dilampirkan!', 'success');
+        renderCurrentPage();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function previewSurat(idSiswa) {
+      const dataUrl = absensiDraft[idSiswa]?.url_surat_izin;
+      if (!dataUrl) return;
+      const isPdf = dataUrl.startsWith('data:application/pdf');
+      openModal(`
+        <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+          <h3 class="font-extrabold text-sm">Preview Surat Izin / Bukti</h3>
+          <button onclick="closeModal()" class="p-1 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="p-4 overflow-auto flex items-center justify-center bg-slate-50">
+          ${isPdf ? `<iframe src="${dataUrl}" class="w-full h-96 rounded-xl border"></iframe>` : `<img src="${dataUrl}" class="max-h-96 rounded-xl shadow">`}
+        </div>
+      `);
+    }
+
+    function saveAbsensiBatchUI() {
+      const tahun = document.getElementById('filter-tahun').value;
+      const sem = document.getElementById('filter-semester').value;
+      const records = Object.values(absensiDraft).map(r => ({
+        ...r,
+        id_absen: r.id_absen || ('A' + Date.now() + Math.floor(Math.random()*999)),
+        tanggal: selectedAbsDate,
+        tahun_pelajaran: tahun,
+        semester: sem,
+        dicatat_oleh: currentUser.nama_lengkap
+      }));
+
+      if (IS_PREVIEW) {
+        records.forEach(rec => {
+          const idx = appState.absensi.findIndex(a => a.tanggal === rec.tanggal && a.id_siswa === rec.id_siswa && a.tahun_pelajaran === tahun && a.semester === sem);
+          if (idx >= 0) appState.absensi[idx] = rec;
+          else appState.absensi.push(rec);
+        });
+        // Hitung ulang notifikasi ambang batas
+        recalcNotifications(tahun, sem);
+        saveLocalState();
+        updateAlertBadge();
+        showToast(`Absensi kelas ${selectedAbsKelas} berhasil disimpan!`, 'success');
+      } else {
+        callGAS('saveAbsensiBatch', { records, tahun, semester: sem }, (res) => {
+          if (res && res.success) {
+            if (res.notifikasi) appState.notifikasi = res.notifikasi;
+            updateAlertBadge();
+            showToast('Absensi berhasil disimpan ke Spreadsheet!', 'success');
+          }
+        });
+      }
+    }
+
+    function recalcNotifications(tahun, sem) {
+      const batasAlpa = Number(appState.pengaturan.batas_alpa || 14);
+      const batasBolos = Number(appState.pengaturan.batas_bolos || 3);
+      appState.siswa.forEach(s => {
+        const sAbs = appState.absensi.filter(a => a.id_siswa === s.id_siswa && a.tahun_pelajaran === tahun && a.semester === sem);
+        const totalAlpa = sAbs.filter(a => a.status === 'Alpa').length;
+        const totalBolos = sAbs.filter(a => a.is_bolos === 'Ya').length;
+        if (totalAlpa >= batasAlpa) {
+          const exists = appState.notifikasi.find(n => n.id_siswa === s.id_siswa && n.jenis_alert === 'Ambang Alpa' && n.tahun_pelajaran === tahun && n.semester === sem);
+          if (!exists) {
+            appState.notifikasi.unshift({
+              id_notif: 'N' + Date.now(), tanggal: selectedAbsDate, tahun_pelajaran: tahun, semester: sem,
+              id_siswa: s.id_siswa, nama_siswa: s.nama_siswa, kelas: s.kelas,
+              jenis_alert: 'Ambang Alpa', total_kejadian: totalAlpa,
+              pesan: `Telah mencapai ambang batas ${totalAlpa} kali Alpa semester ini.`, status_baca: 'Belum'
+            });
+          } else { exists.total_kejadian = totalAlpa; }
+        }
+        if (totalBolos >= batasBolos) {
+          const exists = appState.notifikasi.find(n => n.id_siswa === s.id_siswa && n.jenis_alert === 'Ambang Bolos' && n.tahun_pelajaran === tahun && n.semester === sem);
+          if (!exists) {
+            appState.notifikasi.unshift({
+              id_notif: 'N' + (Date.now()+1), tanggal: selectedAbsDate, tahun_pelajaran: tahun, semester: sem,
+              id_siswa: s.id_siswa, nama_siswa: s.nama_siswa, kelas: s.kelas,
+              jenis_alert: 'Ambang Bolos', total_kejadian: totalBolos,
+              pesan: `Telah mencapai ambang batas ${totalBolos} kali bolos jam pelajaran.`, status_baca: 'Belum'
+            });
+          } else { exists.total_kejadian = totalBolos; }
+        }
+      });
+    }
+
+    // ==================== 3. NOTIFIKASI ALERT ====================
+    function renderNotifikasi(container) {
+      const tahun = document.getElementById('filter-tahun').value;
+      const sem = document.getElementById('filter-semester').value;
+      const list = appState.notifikasi.filter(n => n.tahun_pelajaran === tahun && n.semester === sem);
+
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-sm font-extrabold text-slate-900">Daftar Peringatan Siswa (${list.length})</h2>
+            <span class="text-xs font-semibold text-slate-500">Ambang: Alpa &ge; ${appState.pengaturan.batas_alpa} | Bolos &ge; ${appState.pengaturan.batas_bolos}</span>
+          </div>
+          <div class="space-y-3">
+            ${list.length === 0 ? `<div class="text-center py-10 text-sm text-slate-400">Belum ada peringatan ambang batas.</div>` :
+              list.map(n => `
+                <div class="p-4 rounded-2xl border flex flex-wrap items-center justify-between gap-3 ${n.status_baca === 'Sudah' ? 'bg-slate-50 border-slate-200 opacity-75' : 'bg-rose-50/70 border-rose-200'}">
+                  <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${n.jenis_alert==='Ambang Alpa' ? 'bg-rose-600 text-white' : 'bg-orange-500 text-white'}">
+                      <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-sm font-extrabold text-slate-900">${n.nama_siswa}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-white">Kelas ${n.kelas}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">${n.jenis_alert}: ${n.total_kejadian}x</span>
+                      </div>
+                      <p class="text-xs text-slate-600 mt-1">${n.pesan}</p>
+                      <div class="text-[10px] text-slate-400 mt-1">Tanggal Alert: ${n.tanggal}</div>
+                    </div>
+                  </div>
+                  ${n.status_baca === 'Sudah'
+                    ? `<span class="text-xs font-bold text-emerald-600 flex items-center gap-1"><i data-lucide="check-check" class="w-4 h-4"></i> Dibaca</span>`
+                    : `<button onclick="markNotifReadUI('${n.id_notif}')" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition">Tandai Dibaca</button>`
+                  }
+                </div>
+              `).join('')
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function markNotifReadUI(idNotif) {
+      if (IS_PREVIEW) {
+        const n = appState.notifikasi.find(x => x.id_notif === idNotif);
+        if (n) n.status_baca = 'Sudah';
+        saveLocalState();
+        updateAlertBadge();
+        renderCurrentPage();
+        showToast('Notifikasi ditandai sudah dibaca', 'info');
+      } else {
+        callGAS('markNotifRead', { id_notif: idNotif }, () => {
+          const n = appState.notifikasi.find(x => x.id_notif === idNotif);
+          if (n) n.status_baca = 'Sudah';
+          updateAlertBadge();
+          renderCurrentPage();
+        });
+      }
+    }
+
+    // ==================== 4. DATA SISWA (SUPERADMIN UPLOAD CSV) ====================
+    let siswaFilterKelas = 'ALL';
+    let siswaSearch = '';
+
+    function renderSiswa(container) {
+      const isSuper = currentUser.role === 'superadmin';
+      const filtered = appState.siswa.filter(s =>
+        (siswaFilterKelas === 'ALL' || s.kelas === siswaFilterKelas) &&
+        (s.nama_siswa.toLowerCase().includes(siswaSearch.toLowerCase()) || s.nis.includes(siswaSearch))
+      );
+
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" placeholder="Cari nama / NIS..." value="${siswaSearch}" oninput="siswaSearch=this.value; renderCurrentPage();"
+              class="px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select onchange="siswaFilterKelas=this.value; renderCurrentPage();"
+              class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none">
+              <option value="ALL">Semua Kelas</option>
+              ${CLASSES.map(k => `<option value="${k}" ${k===siswaFilterKelas?'selected':''}>Kelas ${k}</option>`).join('')}
+            </select>
+          </div>
+
+          ${isSuper ? `
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="downloadTemplateCSV()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 border border-slate-300">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Download Template CSV
+              </button>
+              <label class="px-3.5 py-2 rounded-xl kpi-purple text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow hover:opacity-95">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload CSV Massal
+                <input type="file" accept=".csv" class="hidden" onchange="handleCSVFile(event)">
+              </label>
+              <button onclick="openAddSiswaModal()" class="px-3.5 py-2 rounded-xl kpi-blue text-white text-xs font-bold flex items-center gap-1.5 shadow hover:opacity-95">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Siswa
+              </button>
+            </div>
+          ` : `
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
+              <i data-lucide="lock" class="w-3.5 h-3.5"></i> Read-Only (Khusus Super Admin)
+            </span>
+          `}
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-[#0F172A] text-white text-[11px] font-bold uppercase tracking-wider">
+                  <th class="px-4 py-3">NIS</th>
+                  <th class="px-4 py-3">Nama Siswa</th>
+                  <th class="px-4 py-3">Kelas</th>
+                  <th class="px-4 py-3 text-center">L/P</th>
+                  ${isSuper ? `<th class="px-4 py-3 text-center">Aksi</th>` : ''}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-xs">
+                ${filtered.map(s => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 font-mono font-semibold text-slate-600">${s.nis}</td>
+                    <td class="px-4 py-3 font-bold text-slate-900">${s.nama_siswa}</td>
+                    <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-lg bg-blue-50 text-blue-700 font-bold text-[11px]">${s.kelas}</span></td>
+                    <td class="px-4 py-3 text-center font-semibold">${s.jenis_kelamin}</td>
+                    ${isSuper ? `
+                      <td class="px-4 py-3 text-center">
+                        <button onclick="deleteSiswaUI('${s.id_siswa}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                      </td>
+                    ` : ''}
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function downloadTemplateCSV() {
+      const csv = "nis,nama_siswa,kelas,jenis_kelamin\n260199,Contoh Siswa 1,X,L\n260200,Contoh Siswa 2,XI MIA,P\n";
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'template_siswa_smas_tampo.csv';
+      a.click();
+      showToast('Template CSV berhasil diunduh!', 'success');
+    }
+
+    function handleCSVFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const text = e.target.result;
+        const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
+        if (lines.length < 2) {
+          showToast('File CSV kosong atau tidak memiliki data!', 'error');
+          return;
+        }
+        pendingCsvRows = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(',').map(c => c.trim());
+          if (cols.length >= 3 && cols[0] && cols[1]) {
+            pendingCsvRows.push({
+              id_siswa: 'S' + Date.now() + i,
+              nis: cols[0],
+              nama_siswa: cols[1],
+              kelas: cols[2] || 'X',
+              jenis_kelamin: (cols[3] || 'L').toUpperCase()
+            });
+          }
+        }
+        event.target.value = '';
+        openModal(`
+          <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="font-extrabold text-sm">Preview Import CSV (${pendingCsvRows.length} Siswa)</h3>
+            <button onclick="closeModal()" class="p-1 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="p-4 overflow-auto flex-1">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead><tr class="bg-slate-100 font-bold"><th class="p-2">NIS</th><th class="p-2">Nama Siswa</th><th class="p-2">Kelas</th><th class="p-2">L/P</th></tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                ${pendingCsvRows.map(r => `<tr><td class="p-2 font-mono">${r.nis}</td><td class="p-2 font-bold">${r.nama_siswa}</td><td class="p-2">${r.kelas}</td><td class="p-2">${r.jenis_kelamin}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="p-4 border-t border-slate-200 flex justify-end gap-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Batal</button>
+            <button onclick="confirmUploadCSV()" class="px-4 py-2 rounded-xl kpi-blue text-white text-xs font-bold shadow">Simpan Semua Siswa</button>
+          </div>
+        `);
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmUploadCSV() {
+      if (IS_PREVIEW) {
+        appState.siswa.push(...pendingCsvRows);
+        saveLocalState();
+        closeModal();
+        renderCurrentPage();
+        showToast(`${pendingCsvRows.length} siswa berhasil diimport!`, 'success');
+      } else {
+        callGAS('uploadSiswaBulk', { rows: pendingCsvRows }, (res) => {
+          if (res && res.success) {
+            appState.siswa.push(...pendingCsvRows);
+            closeModal();
+            renderCurrentPage();
+            showToast(`${pendingCsvRows.length} siswa berhasil disimpan ke Spreadsheet!`, 'success');
+          }
+        });
+      }
+    }
+
+    function openAddSiswaModal() {
+      openModal(`
+        <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+          <h3 class="font-extrabold text-sm">Tambah Siswa Baru</h3>
+          <button onclick="closeModal()" class="p-1 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <form onsubmit="submitAddSiswa(event)" class="p-5 space-y-3">
+          <div><label class="block text-xs font-bold mb-1">NIS</label><input id="new-nis" required class="w-full px-3 py-2 rounded-xl border text-xs"></div>
+          <div><label class="block text-xs font-bold mb-1">Nama Siswa</label><input id="new-nama" required class="w-full px-3 py-2 rounded-xl border text-xs"></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs font-bold mb-1">Kelas</label>
+              <select id="new-kelas" class="w-full px-3 py-2 rounded-xl border text-xs font-bold">
+                ${CLASSES.map(k => `<option value="${k}">${k}</option>`).join('')}
+              </select>
+            </div>
+            <div><label class="block text-xs font-bold mb-1">Jenis Kelamin</label>
+              <select id="new-jk" class="w-full px-3 py-2 rounded-xl border text-xs font-bold"><option value="L">Laki-laki (L)</option><option value="P">Perempuan (P)</option></select>
+            </div>
+          </div>
+          <div class="pt-3 flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl kpi-blue text-white text-xs font-bold">Simpan</button>
+          </div>
+        </form>
+      `, 'max-w-md');
+    }
+
+    function submitAddSiswa(e) {
+      e.preventDefault();
+      const rec = {
+        id_siswa: 'S' + Date.now(),
+        nis: document.getElementById('new-nis').value.trim(),
+        nama_siswa: document.getElementById('new-nama').value.trim(),
+        kelas: document.getElementById('new-kelas').value,
+        jenis_kelamin: document.getElementById('new-jk').value
+      };
+      if (IS_PREVIEW) {
+        appState.siswa.push(rec);
+        saveLocalState();
+        closeModal();
+        renderCurrentPage();
+        showToast('Siswa berhasil ditambahkan!', 'success');
+      } else {
+        callGAS('addSiswa', rec, () => {
+          appState.siswa.push(rec);
+          closeModal();
+          renderCurrentPage();
+          showToast('Siswa berhasil disimpan!', 'success');
+        });
+      }
+    }
+
+    function deleteSiswaUI(idSiswa) {
+      if (IS_PREVIEW) {
+        appState.siswa = appState.siswa.filter(s => s.id_siswa !== idSiswa);
+        saveLocalState();
+        renderCurrentPage();
+        showToast('Data siswa dihapus', 'info');
+      } else {
+        callGAS('deleteSiswa', { id_siswa: idSiswa }, () => {
+          appState.siswa = appState.siswa.filter(s => s.id_siswa !== idSiswa);
+          renderCurrentPage();
+        });
+      }
+    }
+
+    // ==================== 5. MANAJEMEN GURU ====================
+    function renderGuru(container) {
+      const canManage = currentUser.role === 'superadmin' || currentUser.role === 'admin';
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-extrabold text-slate-900">Daftar Akun Pengguna (${appState.users.length})</h2>
+            <p class="text-xs text-slate-500">Admin & Super Admin dapat menambahkan guru piket baru.</p>
+          </div>
+          ${canManage ? `
+            <button onclick="openAddGuruModal()" class="px-4 py-2 rounded-xl kpi-blue text-white text-xs font-bold flex items-center gap-1.5 shadow">
+              <i data-lucide="user-plus" class="w-4 h-4"></i> Tambah Guru
+            </button>
+          ` : ''}
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-[#0F172A] text-white text-[11px] font-bold uppercase">
+                  <th class="px-4 py-3">Nama Lengkap</th>
+                  <th class="px-4 py-3">Username</th>
+                  <th class="px-4 py-3">Role</th>
+                  ${canManage ? `<th class="px-4 py-3 text-center">Aksi</th>` : ''}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-xs">
+                ${appState.users.map(u => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 font-bold text-slate-900">${u.nama_lengkap}</td>
+                    <td class="px-4 py-3 font-mono text-slate-600">${u.username}</td>
+                    <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${u.role==='superadmin'?'bg-blue-100 text-blue-700':u.role==='admin'?'bg-purple-100 text-purple-700':'bg-emerald-100 text-emerald-700'}">${u.role}</span></td>
+                    ${canManage ? `
+                      <td class="px-4 py-3 text-center">
+                        ${u.username !== 'superadmin' ? `<button onclick="deleteGuruUI('${u.id_user}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : '<span class="text-[10px] text-slate-400">Default</span>'}
+                      </td>
+                    ` : ''}
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openAddGuruModal() {
+      openModal(`
+        <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+          <h3 class="font-extrabold text-sm">Tambah User Guru / Admin</h3>
+          <button onclick="closeModal()" class="p-1 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <form onsubmit="submitAddGuru(event)" class="p-5 space-y-3">
+          <div><label class="block text-xs font-bold mb-1">Nama Lengkap</label><input id="g-nama" required class="w-full px-3 py-2 rounded-xl border text-xs"></div>
+          <div><label class="block text-xs font-bold mb-1">Username</label><input id="g-user" required class="w-full px-3 py-2 rounded-xl border text-xs"></div>
+          <div><label class="block text-xs font-bold mb-1">Password</label><input id="g-pass" required class="w-full px-3 py-2 rounded-xl border text-xs"></div>
+          <div><label class="block text-xs font-bold mb-1">Role</label>
+            <select id="g-role" class="w-full px-3 py-2 rounded-xl border text-xs font-bold">
+              <option value="guru">Guru Piket</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <div class="pt-3 flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl kpi-blue text-white text-xs font-bold">Simpan</button>
+          </div>
+        </form>
+      `, 'max-w-md');
+    }
+
+    function submitAddGuru(e) {
+      e.preventDefault();
+      const rec = {
+        id_user: 'U' + Date.now(),
+        nama_lengkap: document.getElementById('g-nama').value.trim(),
+        username: document.getElementById('g-user').value.trim(),
+        password: document.getElementById('g-pass').value.trim(),
+        role: document.getElementById('g-role').value
+      };
+      if (IS_PREVIEW) {
+        appState.users.push(rec);
+        saveLocalState();
+        closeModal();
+        renderCurrentPage();
+        showToast('User guru berhasil ditambahkan!', 'success');
+      } else {
+        callGAS('addUserGuru', rec, () => {
+          appState.users.push(rec);
+          closeModal();
+          renderCurrentPage();
+        });
+      }
+    }
+
+    function deleteGuruUI(idUser) {
+      if (IS_PREVIEW) {
+        appState.users = appState.users.filter(u => u.id_user !== idUser);
+        saveLocalState();
+        renderCurrentPage();
+        showToast('User dihapus', 'info');
+      } else {
+        callGAS('deleteUserGuru', { id_user: idUser }, () => {
+          appState.users = appState.users.filter(u => u.id_user !== idUser);
+          renderCurrentPage();
+        });
+      }
+    }
+
+    // ==================== 6. LAPORAN SEMESTER ====================
+    function renderLaporan(container) {
+      const tahun = document.getElementById('filter-tahun').value;
+      const sem = document.getElementById('filter-semester').value;
+      const rows = appState.siswa.map(s => {
+        const logs = appState.absensi.filter(a => a.id_siswa === s.id_siswa && a.tahun_pelajaran === tahun && a.semester === sem);
+        return {
+          ...s,
+          hadir: logs.filter(a => a.status === 'Hadir').length,
+          sakit: logs.filter(a => a.status === 'Sakit').length,
+          izin: logs.filter(a => a.status === 'Izin').length,
+          alpa: logs.filter(a => a.status === 'Alpa').length,
+          bolos: logs.filter(a => a.is_bolos === 'Ya').length,
+        };
+      });
+
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3 no-print">
+          <div>
+            <h2 class="text-sm font-extrabold text-slate-900">Rekap Kehadiran Semester ${sem} (${tahun})</h2>
+            <p class="text-xs text-slate-500">Total ${rows.length} siswa aktif</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="exportLaporanCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5 shadow">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Export CSV
+            </button>
+            <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5 shadow">
+              <i data-lucide="printer" class="w-4 h-4"></i> Cetak
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-[#0F172A] text-white text-[11px] font-bold uppercase">
+                  <th class="px-4 py-3">NIS</th>
+                  <th class="px-4 py-3">Nama Siswa</th>
+                  <th class="px-4 py-3">Kelas</th>
+                  <th class="px-4 py-3 text-center">Hadir</th>
+                  <th class="px-4 py-3 text-center">Sakit</th>
+                  <th class="px-4 py-3 text-center">Izin</th>
+                  <th class="px-4 py-3 text-center">Alpa</th>
+                  <th class="px-4 py-3 text-center">Bolos</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-xs">
+                ${rows.map(r => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 font-mono text-slate-600">${r.nis}</td>
+                    <td class="px-4 py-3 font-bold text-slate-900">${r.nama_siswa}</td>
+                    <td class="px-4 py-3">${r.kelas}</td>
+                    <td class="px-4 py-3 text-center font-bold text-emerald-600">${r.hadir}</td>
+                    <td class="px-4 py-3 text-center font-bold text-amber-600">${r.sakit}</td>
+                    <td class="px-4 py-3 text-center font-bold text-purple-600">${r.izin}</td>
+                    <td class="px-4 py-3 text-center font-bold text-rose-600">${r.alpa}</td>
+                    <td class="px-4 py-3 text-center font-bold text-orange-600">${r.bolos}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportLaporanCSV() {
+      const tahun = document.getElementById('filter-tahun').value;
+      const sem = document.getElementById('filter-semester').value;
+      let csv = "NIS,Nama Siswa,Kelas,Hadir,Sakit,Izin,Alpa,Bolos\n";
+      appState.siswa.forEach(s => {
+        const logs = appState.absensi.filter(a => a.id_siswa === s.id_siswa && a.tahun_pelajaran === tahun && a.semester === sem);
+        csv += `${s.nis},"${s.nama_siswa}",${s.kelas},${logs.filter(a=>a.status==='Hadir').length},${logs.filter(a=>a.status==='Sakit').length},${logs.filter(a=>a.status==='Izin').length},${logs.filter(a=>a.status==='Alpa').length},${logs.filter(a=>a.is_bolos==='Ya').length}\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `laporan_absensi_${tahun.replace('/','-')}_${sem}.csv`;
+      a.click();
+      showToast('Laporan CSV berhasil diunduh!', 'success');
+    }
+
+    // ==================== 7. PENGATURAN ====================
+    function renderPengaturan(container) {
+      const isSuper = currentUser.role === 'superadmin';
+      const p = appState.pengaturan;
+      container.innerHTML = `
+        <div class="max-w-2xl bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+          <div class="flex items-center justify-between mb-5">
+            <h2 class="text-sm font-extrabold text-slate-900 uppercase">Pengaturan Aplikasi</h2>
+            ${!isSuper ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold"><i data-lucide="lock" class="w-3 h-3"></i> Terkunci (Khusus Super Admin)</span>` : ''}
+          </div>
+          <form onsubmit="savePengaturanUI(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nama Sekolah</label>
+              <input id="set-sekolah" value="${p.nama_sekolah}" ${!isSuper?'disabled':''} class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm disabled:bg-slate-100">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Tahun Pelajaran Aktif</label>
+                <select id="set-tahun" ${!isSuper?'disabled':''} class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold disabled:bg-slate-100">
+                  <option value="2025/2026" ${p.tahun_pelajaran_aktif==='2025/2026'?'selected':''}>2025/2026</option>
+                  <option value="2026/2027" ${p.tahun_pelajaran_aktif==='2026/2027'?'selected':''}>2026/2027</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Semester Aktif</label>
+                <select id="set-semester" ${!isSuper?'disabled':''} class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold disabled:bg-slate-100">
+                  <option value="Ganjil" ${p.semester_aktif==='Ganjil'?'selected':''}>Ganjil</option>
+                  <option value="Genap" ${p.semester_aktif==='Genap'?'selected':''}>Genap</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Ambang Batas Alpa (Kali/Semester)</label>
+                <input id="set-alpa" type="number" min="1" value="${p.batas_alpa}" ${!isSuper?'disabled':''} class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold disabled:bg-slate-100">
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Ambang Batas Bolos (Kali/Semester)</label>
+                <input id="set-bolos" type="number" min="1" value="${p.batas_bolos}" ${!isSuper?'disabled':''} class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold disabled:bg-slate-100">
+              </div>
+            </div>
+            ${isSuper ? `
+              <div class="pt-3 flex justify-end">
+                <button type="submit" class="px-5 py-2.5 rounded-xl kpi-blue text-white text-xs font-bold shadow flex items-center gap-2">
+                  <i data-lucide="save" class="w-4 h-4"></i> Simpan Pengaturan
+                </button>
+              </div>
+            ` : ''}
+          </form>
+        </div>
+      `;
+    }
+
+    function savePengaturanUI(e) {
+      e.preventDefault();
+      const newP = {
+        nama_sekolah: document.getElementById('set-sekolah').value.trim(),
+        tahun_pelajaran_aktif: document.getElementById('set-tahun').value,
+        semester_aktif: document.getElementById('set-semester').value,
+        batas_alpa: Number(document.getElementById('set-alpa').value),
+        batas_bolos: Number(document.getElementById('set-bolos').value),
+      };
+      if (IS_PREVIEW) {
+        appState.pengaturan = newP;
+        saveLocalState();
+        document.getElementById('sidebar-school-name').textContent = newP.nama_sekolah;
+        showToast('Pengaturan berhasil disimpan!', 'success');
+      } else {
+        callGAS('savePengaturan', newP, () => {
+          appState.pengaturan = newP;
+          document.getElementById('sidebar-school-name').textContent = newP.nama_sekolah;
+          showToast('Pengaturan berhasil disimpan ke Spreadsheet!', 'success');
+        });
+      }
+    }
+
+    // ==================== INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      if (!IS_PREVIEW) {
+        document.getElementById('preview-badge-login')?.classList.add('hidden');
+      }
+      loadLocalState();
+      const savedUser = localStorage.getItem(STORAGE_KEY_USER);
+      if (savedUser) {
+        try {
+          currentUser = JSON.parse(savedUser);
+          if (IS_PREVIEW) {
+            enterApp();
+          } else {
+            loadGASInitialData(() => enterApp());
+          }
+        } catch (e) {}
+      }
+    });
+  </script>
+</body>
+</html>
