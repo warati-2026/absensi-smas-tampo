@@ -44,6 +44,55 @@
   <!-- TOAST -->
   <div id="toast" class="fixed top-4 right-4 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium"></div>
 
+  <!-- MODAL TAMBAH / EDIT SISWA MANUAL -->
+  <div id="modalSiswa" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
+      <div class="flex justify-between items-center mb-4">
+        <h3 id="modalSiswaTitle" class="text-base font-extrabold text-slate-900">Tambah Siswa</h3>
+        <button onclick="closeSiswaModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="formSiswaModal" class="space-y-3">
+        <input type="hidden" id="editIdSiswa" />
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">NIS</label>
+          <input type="text" id="editNis" required placeholder="Contoh: 2026101" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nama Siswa</label>
+          <input type="text" id="editNamaSiswa" required placeholder="Nama lengkap siswa" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Kelas</label>
+            <input type="text" id="editKelas" required placeholder="Contoh: X / XI MIA" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Jenis Kelamin</label>
+            <select id="editJK" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+              <option value="L">Laki-laki (L)</option>
+              <option value="P">Perempuan (P)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">No. WA Orang Tua</label>
+          <input type="text" id="editNoWa" placeholder="081234567890 atau 6281234567890" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-mono" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Status</label>
+          <select id="editStatusSiswa" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+            <option value="Aktif">Aktif</option>
+            <option value="Nonaktif">Nonaktif</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeSiswaModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Simpan Siswa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- LOGIN -->
   <div id="loginView" class="min-h-screen flex items-center justify-center bg-[#0A1628] p-4">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-8">
@@ -68,7 +117,7 @@
         </button>
       </form>
       <div class="mt-6 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 space-y-1">
-        <p class="font-bold text-slate-700">Akun Default (dari setupDatabase):</p>
+        <p class="font-bold text-slate-700">Akun Default:</p>
         <p>• Super Admin: <b>superadmin</b> / <b>admin2026</b></p>
         <p>• Admin: <b>admin</b> / <b>admin2026</b></p>
         <p>• Guru Piket: <b>guru</b> / <b>guru2026</b></p>
@@ -274,24 +323,29 @@
         <section id="sec-notifikasi" class="page-sec hidden space-y-4">
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
             <h2 class="text-sm font-extrabold uppercase text-slate-800 mb-1">Daftar Peringatan Ambang Batas Alpa & Bolos</h2>
-            <p class="text-xs text-slate-500 mb-4">Klik tombol <b>Kirim WA Ortu</b> untuk mengirim pesan peringatan langsung ke WhatsApp orang tua siswa.</p>
+            <p class="text-xs text-slate-500 mb-4">Klik tombol <b>Kirim WA</b> untuk mengirim pesan peringatan langsung ke WhatsApp orang tua siswa.</p>
             <div id="fullAlertList" class="space-y-3"></div>
           </div>
         </section>
 
         <!-- DATA SISWA -->
         <section id="sec-siswa" class="page-sec hidden space-y-4">
-          <div id="superadminSiswaPanel" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-            <h2 class="text-sm font-extrabold uppercase text-slate-800 mb-2">Upload Massal Siswa (Khusus Super Admin)</h2>
-            <p class="text-xs text-slate-500 mb-3">Format CSV: <code>nis,nama_siswa,kelas,jenis_kelamin,no_wa_ortu</code> (contoh WA: <code>081234567890</code> atau <code>6281234567890</code>)</p>
-            <div class="flex flex-wrap items-center gap-3">
-              <button onclick="downloadTemplateCSV()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Download Template CSV</button>
-              <input type="file" id="csvSiswaInput" accept=".csv" class="text-xs" />
-              <button onclick="uploadCSV()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white">Upload & Import</button>
+          <div id="adminSiswaPanel" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-sm font-extrabold uppercase text-slate-800 mb-1">Kelola Data Siswa (Upload CSV / Manual)</h2>
+              <p class="text-xs text-slate-500">Format CSV: <code>nis,nama_siswa,kelas,jenis_kelamin,no_wa_ortu</code></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openSiswaModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-bold text-white flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Manual
+              </button>
+              <button onclick="downloadTemplateCSV()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Template CSV</button>
+              <input type="file" id="csvSiswaInput" accept=".csv" class="text-xs max-w-[180px]" />
+              <button onclick="uploadCSV()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white">Import CSV</button>
             </div>
           </div>
           <div id="lockSiswaNote" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-medium">
-            Mode Lihat Saja: Admin dan Guru tidak memiliki izin menambah atau mengedit data siswa.
+            Mode Lihat Saja: Guru Piket tidak memiliki izin menambah, mengedit, atau menghapus data siswa.
           </div>
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="overflow-x-auto">
@@ -304,6 +358,7 @@
                     <th class="px-4 py-3">L/P</th>
                     <th class="px-4 py-3">No. WA Ortu</th>
                     <th class="px-4 py-3">Status</th>
+                    <th id="thAksiSiswa" class="px-4 py-3 text-center hidden">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="tableSiswa" class="divide-y divide-slate-100"></tbody>
@@ -386,7 +441,10 @@
     let donutChartInstance = null;
     let barChartInstance = null;
 
-    // FORMAT NOMOR WA KE STANDAR INTERNASIONAL (62...)
+    function canManageSiswa() {
+      return currentUser && (currentUser.role === 'admin' || currentUser.role === 'superadmin');
+    }
+
     function formatWA(no) {
       if (!no) return '';
       let clean = String(no).replace(/[^0-9]/g, '');
@@ -448,6 +506,74 @@
       }
     }
 
+    // MODAL SISWA
+    function openSiswaModal(idSiswa = null) {
+      document.getElementById('formSiswaModal').reset();
+      if (idSiswa) {
+        const s = appData.siswa.find(item => String(item.id_siswa) === String(idSiswa));
+        if (!s) return;
+        document.getElementById('modalSiswaTitle').textContent = 'Edit Data Siswa';
+        document.getElementById('editIdSiswa').value = s.id_siswa;
+        document.getElementById('editNis').value = s.nis;
+        document.getElementById('editNamaSiswa').value = s.nama_siswa;
+        document.getElementById('editKelas').value = s.kelas;
+        document.getElementById('editJK').value = s.jenis_kelamin || 'L';
+        document.getElementById('editNoWa').value = s.no_wa_ortu || '';
+        document.getElementById('editStatusSiswa').value = s.status || 'Aktif';
+      } else {
+        document.getElementById('modalSiswaTitle').textContent = 'Tambah Siswa Manual';
+        document.getElementById('editIdSiswa').value = '';
+      }
+      document.getElementById('modalSiswa').classList.remove('hidden');
+      document.getElementById('modalSiswa').classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeSiswaModal() {
+      document.getElementById('modalSiswa').classList.add('hidden');
+      document.getElementById('modalSiswa').classList.remove('flex');
+    }
+
+    document.getElementById('formSiswaModal').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        id_siswa: document.getElementById('editIdSiswa').value,
+        nis: document.getElementById('editNis').value.trim(),
+        nama_siswa: document.getElementById('editNamaSiswa').value.trim(),
+        kelas: document.getElementById('editKelas').value.trim(),
+        jenis_kelamin: document.getElementById('editJK').value,
+        no_wa_ortu: document.getElementById('editNoWa').value.trim(),
+        status: document.getElementById('editStatusSiswa').value
+      };
+      showLoading(true, 'Menyimpan data siswa...');
+      try {
+        const res = await callGAS('saveSiswa', { payload, actorRole: currentUser.role });
+        showToast(res.message, !res.success);
+        if (res.success) {
+          closeSiswaModal();
+          await refreshData();
+        }
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        showLoading(false);
+      }
+    });
+
+    async function hapusSiswa(idSiswa, nama) {
+      if (!confirm(`Hapus siswa "${nama}"?`)) return;
+      showLoading(true, 'Menghapus siswa...');
+      try {
+        const res = await callGAS('deleteSiswa', { idSiswa, actorRole: currentUser.role });
+        showToast(res.message, !res.success);
+        if (res.success) await refreshData();
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        showLoading(false);
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
       document.getElementById('absTanggal').valueAsDate = new Date();
@@ -491,8 +617,10 @@
       document.getElementById('userDisplayName').textContent = currentUser.nama_lengkap;
       document.getElementById('userDisplayRole').textContent = role;
 
-      document.getElementById('superadminSiswaPanel').classList.toggle('hidden', role !== 'superadmin');
-      document.getElementById('lockSiswaNote').classList.toggle('hidden', role === 'superadmin');
+      const allowSiswa = canManageSiswa();
+      document.getElementById('adminSiswaPanel').classList.toggle('hidden', !allowSiswa);
+      document.getElementById('lockSiswaNote').classList.toggle('hidden', allowSiswa);
+      document.getElementById('thAksiSiswa').classList.toggle('hidden', !allowSiswa);
 
       document.getElementById('navUsers').classList.toggle('hidden', role === 'guru');
       document.getElementById('panelTambahUser').classList.toggle('hidden', role === 'guru');
@@ -538,6 +666,7 @@
 
     function renderAll() {
       const { settings, siswa, absensi, notifikasi, users } = appData;
+      const allowSiswa = canManageSiswa();
 
       const hadir = absensi.filter(a => a.status === 'Hadir').length;
       const izin = absensi.filter(a => a.status === 'Izin').length;
@@ -561,11 +690,16 @@
             <td class="px-4 py-2.5 font-semibold">${s.nama_siswa}</td>
             <td class="px-4 py-2.5">${s.kelas}</td>
             <td class="px-4 py-2.5">${s.jenis_kelamin}</td>
-            <td class="px-4 py-2.5 font-mono">${waFmt ? `<a href="https://wa.me/${waFmt}" target="_blank" class="text-emerald-600 hover:underline font-semibold">${s.no_wa_ortu}</a>` : '<span class="text-slate-400">-</span>'}</td>
+            <td class="px-4 py-2.5 font-mono">${waFmt ? `<a href="https://wa.me/${waFmt}" target="_blank" class="text-emerald-600 hover:underline font-semibold">${s.no_wa_ortu}</a>` : '<span class="text-slate-400">Belum diisi</span>'}</td>
             <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">${s.status}</span></td>
+            ${allowSiswa ? `
+              <td class="px-4 py-2.5 text-center whitespace-nowrap">
+                <button onclick="openSiswaModal('${s.id_siswa}')" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 font-bold mr-1">Edit</button>
+                <button onclick="hapusSiswa('${s.id_siswa}', '${String(s.nama_siswa).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 font-bold">Hapus</button>
+              </td>` : ''}
           </tr>
         `;
-      }).join('') || '<tr><td colspan="6" class="text-center py-6 text-slate-400">Belum ada data siswa</td></tr>';
+      }).join('') || `<tr><td colspan="${allowSiswa ? 7 : 6}" class="text-center py-6 text-slate-400">Belum ada data siswa</td></tr>`;
 
       document.getElementById('tableUsers').innerHTML = users.map(u => `
         <tr class="hover:bg-slate-50"><td class="px-4 py-2.5 font-semibold">${u.nama_lengkap}</td><td class="px-4 py-2.5 font-mono">${u.username}</td><td class="px-4 py-2.5 uppercase font-bold text-blue-600">${u.role}</td><td class="px-4 py-2.5">${u.status}</td></tr>
@@ -614,8 +748,7 @@
         const sCount = siswa.filter(s => s.kelas === k).length;
         const aKelas = absensi.filter(a => a.kelas === k);
         return {
-          kelas: k,
-          total: sCount,
+          kelas: k, total: sCount,
           hadir: aKelas.filter(a => a.status === 'Hadir').length,
           izin: aKelas.filter(a => a.status === 'Izin').length,
           sakit: aKelas.filter(a => a.status === 'Sakit').length,
