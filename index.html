@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Absensi Online - SMAS Tampo</title>
   <meta name="theme-color" content="#0A1628" />
-  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
-  <script src="[https://cdn.jsdelivr.net/npm/chart.js](https://cdn.jsdelivr.net/npm/chart.js)"></script>
-  <script src="[https://unpkg.com/lucide@latest](https://unpkg.com/lucide@latest)"></script>
-  <link href="[https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap)" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #F4F7FB; }
     .sidebar-active { background: linear-gradient(90deg, #2563EB 0%, #1D4ED8 100%); color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,0.35); }
@@ -121,7 +121,7 @@
     </div>
   </div>
 
-  <!-- LOGIN (TANPA AKUN DEFAULT, DENGAN LOGO SEKOLAH) -->
+  <!-- LOGIN (BERSIH TANPA AKUN DEFAULT, DENGAN LOGO SEKOLAH) -->
   <div id="loginView" class="min-h-screen flex items-center justify-center bg-[#0A1628] p-4">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-8">
       <div class="text-center mb-6">
@@ -169,9 +169,6 @@
         <button onclick="navigate('absensi')" data-nav="absensi" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-slate-800/70 transition">
           <i data-lucide="calendar-check" class="w-4 h-4"></i> Input Absensi
         </button>
-        <button onclick="navigate('rekap')" data-nav="rekap" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-slate-800/70 transition">
-          <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Rekap Kehadiran
-        </button>
         <button onclick="navigate('notifikasi')" data-nav="notifikasi" class="nav-btn w-full flex items-center justify-between px-4 py-2.5 rounded-xl hover:bg-slate-800/70 transition">
           <span class="flex items-center gap-3"><i data-lucide="bell-ring" class="w-4 h-4"></i> Notifikasi</span>
           <span id="navBadgeNotif" class="hidden bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">0</span>
@@ -183,7 +180,10 @@
           <i data-lucide="user-plus" class="w-4 h-4"></i> Manajemen Guru
         </button>
         <button onclick="navigate('laporan')" data-nav="laporan" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-slate-800/70 transition">
-          <i data-lucide="file-bar-chart" class="w-4 h-4"></i> Riwayat Harian
+          <i data-lucide="file-bar-chart" class="w-4 h-4"></i> Laporan Semester
+        </button>
+        <button onclick="navigate('rekap')" data-nav="rekap" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-slate-800/70 transition">
+          <i data-lucide="calendar-range" class="w-4 h-4"></i> Rekap Kehadiran
         </button>
         <button onclick="navigate('pengaturan')" data-nav="pengaturan" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-slate-800/70 transition">
           <i data-lucide="settings" class="w-4 h-4"></i> Pengaturan
@@ -291,7 +291,7 @@
           </div>
         </section>
 
-        <!-- INPUT ABSENSI (MODEL KARTU, TANPA TOMBOL PULANG) -->
+        <!-- INPUT ABSENSI (TANPA TOMBOL PULANG, WAKTU SETEMPAT WITA) -->
         <section id="sec-absensi" class="page-sec hidden space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div id="kelasFilterTabs" class="flex flex-wrap items-center gap-2"></div>
@@ -301,63 +301,6 @@
             </div>
           </div>
           <div id="absensiCardsContainer" class="space-y-3"></div>
-        </section>
-
-        <!-- MENU BARU: REKAP KEHADIRAN BULANAN & SEMESTER -->
-        <section id="sec-rekap" class="page-sec hidden space-y-4">
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
-            <div class="flex flex-wrap items-center gap-3">
-              <div>
-                <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Periode Rekap</label>
-                <select id="rekapPeriodeMode" onchange="toggleRekapBulan(); renderRekapSiswa();" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50 outline-none">
-                  <option value="bulan">Per Bulan</option>
-                  <option value="semester">Per Semester</option>
-                </select>
-              </div>
-              <div id="wrapRekapBulan">
-                <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Pilih Bulan</label>
-                <select id="rekapBulan" onchange="renderRekapSiswa()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50 outline-none">
-                  <option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option>
-                  <option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option>
-                  <option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option>
-                  <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Filter Kelas</label>
-                <select id="rekapFilterKelas" onchange="renderRekapSiswa()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50 outline-none">
-                  <option value="Semua">Semua Kelas</option>
-                </select>
-              </div>
-            </div>
-            <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold flex items-center gap-1.5">
-              <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak Rekap
-            </button>
-          </div>
-
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="px-5 py-3.5 border-b border-slate-100 flex justify-between items-center">
-              <h2 id="rekapTableTitle" class="text-xs font-extrabold uppercase text-slate-700">Rekap Kehadiran Siswa</h2>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-xs text-left">
-                <thead class="bg-[#0F172A] text-white uppercase">
-                  <tr>
-                    <th class="px-4 py-3">NIS</th>
-                    <th class="px-4 py-3">Nama Siswa</th>
-                    <th class="px-4 py-3">Kelas</th>
-                    <th class="px-3 py-3 text-center">Hadir</th>
-                    <th class="px-3 py-3 text-center">Izin</th>
-                    <th class="px-3 py-3 text-center">Sakit</th>
-                    <th class="px-3 py-3 text-center">Alpa</th>
-                    <th class="px-3 py-3 text-center">Bolos</th>
-                    <th class="px-3 py-3 text-center">% Hadir</th>
-                  </tr>
-                </thead>
-                <tbody id="tableRekapSiswa" class="divide-y divide-slate-100"></tbody>
-              </table>
-            </div>
-          </div>
         </section>
 
         <!-- NOTIFIKASI -->
@@ -432,19 +375,61 @@
           </div>
         </section>
 
-        <!-- RIWAYAT HARIAN -->
+        <!-- LAPORAN SEMESTER -->
         <section id="sec-laporan" class="page-sec hidden space-y-4">
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-100 flex justify-between items-center">
-              <h2 class="text-sm font-extrabold uppercase text-slate-800">Riwayat Absensi Harian</h2>
-              <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-violet-600 text-white text-xs font-bold">Cetak Riwayat</button>
+              <h2 class="text-sm font-extrabold uppercase text-slate-800">Riwayat Absensi Semester</h2>
+              <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-violet-600 text-white text-xs font-bold">Cetak Laporan</button>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-xs text-left">
                 <thead class="bg-[#0F172A] text-white uppercase">
-                  <tr><th class="px-3 py-3">Tanggal</th><th class="px-3 py-3">Siswa</th><th class="px-3 py-3">Kelas</th><th class="px-3 py-3">Waktu Datang</th><th class="px-3 py-3">Status</th><th class="px-3 py-3">Catatan & Bukti</th></tr>
+                  <tr><th class="px-3 py-3">Tanggal</th><th class="px-3 py-3">Siswa</th><th class="px-3 py-3">Kelas</th><th class="px-3 py-3">Jam Datang</th><th class="px-3 py-3">Status</th><th class="px-3 py-3">Catatan & Bukti</th></tr>
                 </thead>
                 <tbody id="tableLaporan" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- REKAP KEHADIRAN BULANAN / SEMESTER -->
+        <section id="sec-rekap" class="page-sec hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-extrabold uppercase text-slate-800">Rekap Kehadiran Siswa</h2>
+              <p class="text-xs text-slate-500">Pilih rekap per bulan atau satu semester penuh.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="rekapMode" onchange="toggleRekapBulan()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50 outline-none">
+                <option value="bulan">Per Bulan</option>
+                <option value="semester">Per Semester</option>
+              </select>
+              <input type="month" id="rekapBulan" onchange="renderRekapKehadiran()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50 outline-none" />
+              <select id="rekapKelas" onchange="renderRekapKehadiran()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50 outline-none">
+                <option value="Semua">Semua Kelas</option>
+              </select>
+              <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold">Cetak Rekap</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-[#0F172A] text-white uppercase">
+                  <tr>
+                    <th class="px-4 py-3">NIS</th>
+                    <th class="px-4 py-3">Nama Siswa</th>
+                    <th class="px-4 py-3">Kelas</th>
+                    <th class="px-4 py-3 text-center">Hadir</th>
+                    <th class="px-4 py-3 text-center">Sakit</th>
+                    <th class="px-4 py-3 text-center">Izin</th>
+                    <th class="px-4 py-3 text-center">Alpa</th>
+                    <th class="px-4 py-3 text-center">Bolos</th>
+                    <th class="px-4 py-3 text-center">% Hadir</th>
+                  </tr>
+                </thead>
+                <tbody id="tableRekapKehadiran" class="divide-y divide-slate-100"></tbody>
               </table>
             </div>
           </div>
@@ -509,12 +494,14 @@
       return (parts[0][0] + parts[1][0]).toUpperCase();
     }
 
-    // FORMAT WAKTU SETEMPAT (misal: 07:15 WITA)
-    function getLocalTimeString() {
+    function getCurrentTimeHHMM() {
       const now = new Date();
-      const hh = String(now.getHours()).padStart(2, '0');
-      const mm = String(now.getMinutes()).padStart(2, '0');
-      return `${hh}:${mm} WITA`;
+      return now.toLocaleTimeString('id-ID', {
+        timeZone: 'Asia/Makassar',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }).replace('.', ':');
     }
 
     function formatWA(no) {
@@ -530,7 +517,7 @@
       if (!num) return '';
       const namaSekolah = appData.settings.nama_sekolah || 'SMAS Tampo';
       const teks = `Assalamu'alaikum Wr. Wb.\n\nYth. Bapak/Ibu Orang Tua/Wali dari *${namaSiswa}* (Kelas *${kelas}*),\n\nKami dari Guru Piket *${namaSekolah}* menginformasikan bahwa:\n${pesan}\n\nMohon konfirmasi dan kerja samanya untuk pembinaan kehadiran ananda. Terima kasih.`;
-      return `[https://wa.me/$](https://wa.me/$){num}?text=${encodeURIComponent(teks)}`;
+      return `https://wa.me/${num}?text=${encodeURIComponent(teks)}`;
     }
 
     function applySchoolLogo(logoUrl, namaSekolah) {
@@ -591,12 +578,11 @@
       }
     }
 
-    // INIT
     document.addEventListener('DOMContentLoaded', async () => {
       lucide.createIcons();
-      const today = new Date();
-      document.getElementById('absTanggal').valueAsDate = today;
-      document.getElementById('rekapBulan').value = String(today.getMonth() + 1).padStart(2, '0');
+      const nowInit = new Date();
+      document.getElementById('absTanggal').valueAsDate = nowInit;
+      document.getElementById('rekapBulan').value = nowInit.getFullYear() + '-' + String(nowInit.getMonth() + 1).padStart(2, '0');
       try {
         const pub = await callGAS('getPublicConfig');
         if (pub && pub.success) applySchoolLogo(pub.logo_sekolah_url, pub.nama_sekolah);
@@ -608,7 +594,6 @@
       }
     });
 
-    // UPLOAD LOGO SEKOLAH
     async function uploadLogo() {
       const input = document.getElementById('logoFileInput');
       if (!input.files.length) return showToast('Pilih file gambar logo terlebih dahulu.', true);
@@ -639,60 +624,6 @@
       }
     }
 
-    // REKAP KEHADIRAN BULANAN & SEMESTER
-    function toggleRekapBulan() {
-      const mode = document.getElementById('rekapPeriodeMode').value;
-      document.getElementById('wrapRekapBulan').classList.toggle('hidden', mode !== 'bulan');
-    }
-
-    function renderRekapSiswa() {
-      const { siswa, absensi } = appData;
-      const mode = document.getElementById('rekapPeriodeMode').value;
-      const bulan = document.getElementById('rekapBulan').value;
-      const bulanText = document.getElementById('rekapBulan').options[document.getElementById('rekapBulan').selectedIndex].text;
-      const filterKelas = document.getElementById('rekapFilterKelas').value;
-      const tapel = document.getElementById('filterTapel').value;
-      const sem = document.getElementById('filterSemester').value;
-
-      document.getElementById('rekapTableTitle').textContent = mode === 'bulan'
-        ? `Rekap Kehadiran Bulan ${bulanText} • Semester ${sem} (${tapel})`
-        : `Rekap Kehadiran Semester ${sem} (${tapel})`;
-
-      const filteredAbsensi = mode === 'bulan'
-        ? absensi.filter(a => String(a.tanggal).split('-')[1] === bulan)
-        : absensi;
-
-      const filteredSiswa = filterKelas === 'Semua'
-        ? siswa
-        : siswa.filter(s => s.kelas === filterKelas);
-
-      document.getElementById('tableRekapSiswa').innerHTML = filteredSiswa.map(s => {
-        const list = filteredAbsensi.filter(a => String(a.id_siswa) === String(s.id_siswa));
-        const h = list.filter(a => a.status === 'Hadir').length;
-        const i = list.filter(a => a.status === 'Izin').length;
-        const sk = list.filter(a => a.status === 'Sakit').length;
-        const al = list.filter(a => a.status === 'Alpa').length;
-        const bl = list.filter(a => String(a.is_bolos).toLowerCase() === 'ya').length;
-        const total = h + i + sk + al;
-        const pct = total > 0 ? Math.round((h / total) * 100) : 0;
-
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="px-4 py-2.5 font-mono">${s.nis}</td>
-            <td class="px-4 py-2.5 font-semibold">${s.nama_siswa}</td>
-            <td class="px-4 py-2.5">${s.kelas}</td>
-            <td class="px-3 py-2.5 text-center font-bold text-emerald-600">${h}</td>
-            <td class="px-3 py-2.5 text-center font-bold text-violet-600">${i}</td>
-            <td class="px-3 py-2.5 text-center font-bold text-amber-600">${sk}</td>
-            <td class="px-3 py-2.5 text-center font-bold text-red-600">${al}</td>
-            <td class="px-3 py-2.5 text-center font-bold text-rose-700">${bl}</td>
-            <td class="px-3 py-2.5 text-center font-extrabold ${pct < 75 && total > 0 ? 'text-red-600' : 'text-slate-800'}">${pct}%</td>
-          </tr>
-        `;
-      }).join('') || '<tr><td colspan="9" class="text-center py-6 text-slate-400">Belum ada data siswa</td></tr>';
-    }
-
-    // RENDER TAB & KARTU INPUT ABSENSI (TANPA TOMBOL PULANG)
     function selectKelasTab(kelas) {
       selectedKelasTab = kelas;
       renderAbsensiCards();
@@ -746,7 +677,7 @@
                   ${recToday && recToday.catatan_guru ? `<span class="text-[10px] text-slate-400 italic truncate max-w-[200px]">"${recToday.catatan_guru}"</span>` : ''}
                 </div>
                 <p class="text-[11px] text-slate-500 mt-1">${s.kelas} • NIS ${s.nis}</p>
-                <p class="text-[11px] text-slate-500">Datang: <b class="text-slate-700">${jamDatang}</b></p>
+                <p class="text-[11px] text-slate-500">Datang: <b class="text-slate-700">${jamDatang !== '-' ? jamDatang + ' WITA' : '-'}</b></p>
                 <p class="text-[11px] text-slate-500">Alpa: <b class="${totalAlpa >= batasAlpa ? 'text-red-600' : 'text-slate-700'}">${totalAlpa}/${batasAlpa}</b> &nbsp; Bolos: <b class="${totalBolos >= batasBolos ? 'text-red-600' : 'text-slate-700'}">${totalBolos}/${batasBolos}</b></p>
               </div>
             </div>
@@ -775,7 +706,7 @@
       const s = appData.siswa.find(item => String(item.id_siswa) === String(idSiswa));
       if (!s) return;
       const tgl = document.getElementById('absTanggal').value;
-      const jamLokal = getLocalTimeString();
+      const jam = getCurrentTimeHHMM();
 
       const payload = {
         tanggal: tgl,
@@ -790,7 +721,7 @@
 
       if (aksi === 'datang') {
         payload.status = 'Hadir';
-        payload.jam_datang = jamLokal;
+        payload.jam_datang = jam;
         payload.is_bolos = false;
       } else if (aksi === 'bolos') {
         payload.is_bolos = true;
@@ -1024,6 +955,57 @@
       finally { showLoading(false); }
     }
 
+    function toggleRekapBulan() {
+      const mode = document.getElementById('rekapMode').value;
+      document.getElementById('rekapBulan').classList.toggle('hidden', mode !== 'bulan');
+      renderRekapKehadiran();
+    }
+
+    function renderRekapKehadiran() {
+      const { siswa, absensi } = appData;
+      const mode = document.getElementById('rekapMode').value;
+      const bulanVal = document.getElementById('rekapBulan').value;
+      const kelasSelect = document.getElementById('rekapKelas');
+      const currentKelas = kelasSelect.value || 'Semua';
+
+      const kelasUnik = ['Semua', ...new Set(siswa.map(s => s.kelas))].sort((a, b) => a === 'Semua' ? -1 : b === 'Semua' ? 1 : a.localeCompare(b));
+      kelasSelect.innerHTML = kelasUnik.map(k => `<option value="${k}" ${k === currentKelas ? 'selected' : ''}>${k === 'Semua' ? 'Semua Kelas' : k}</option>`).join('');
+
+      const filteredAbsensi = absensi.filter(a => {
+        if (mode === 'bulan' && bulanVal) {
+          return String(a.tanggal || '').startsWith(bulanVal);
+        }
+        return true;
+      });
+
+      const filteredSiswa = currentKelas === 'Semua' ? siswa : siswa.filter(s => s.kelas === currentKelas);
+
+      document.getElementById('tableRekapKehadiran').innerHTML = filteredSiswa.map(s => {
+        const logs = filteredAbsensi.filter(a => String(a.id_siswa) === String(s.id_siswa));
+        const hadir = logs.filter(a => a.status === 'Hadir').length;
+        const sakit = logs.filter(a => a.status === 'Sakit').length;
+        const izin = logs.filter(a => a.status === 'Izin').length;
+        const alpa = logs.filter(a => a.status === 'Alpa').length;
+        const bolos = logs.filter(a => String(a.is_bolos).toLowerCase() === 'ya').length;
+        const total = hadir + sakit + izin + alpa;
+        const persen = total > 0 ? Math.round((hadir / total) * 100) + '%' : '-';
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-2.5 font-mono">${s.nis}</td>
+            <td class="px-4 py-2.5 font-semibold">${s.nama_siswa}</td>
+            <td class="px-4 py-2.5">${s.kelas}</td>
+            <td class="px-4 py-2.5 text-center font-bold text-emerald-600">${hadir}</td>
+            <td class="px-4 py-2.5 text-center font-bold text-amber-600">${sakit}</td>
+            <td class="px-4 py-2.5 text-center font-bold text-violet-600">${izin}</td>
+            <td class="px-4 py-2.5 text-center font-bold text-red-600">${alpa}</td>
+            <td class="px-4 py-2.5 text-center font-bold text-rose-700">${bolos}</td>
+            <td class="px-4 py-2.5 text-center font-bold">${persen}</td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="9" class="text-center py-6 text-slate-400">Belum ada data rekap untuk periode ini.</td></tr>';
+    }
+
     function renderAll() {
       const { settings, siswa, absensi, notifikasi, users } = appData;
       const allowSiswa = canManageSiswa();
@@ -1042,15 +1024,8 @@
       document.getElementById('kpiSakit').textContent = sakit;
       document.getElementById('kpiAlpaBolos').textContent = alpa + bolos;
 
-      // Isi opsi filter kelas di menu Rekap Kehadiran
-      const kelasUnik = [...new Set(siswa.map(s => s.kelas))].sort();
-      const selRekapKelas = document.getElementById('rekapFilterKelas');
-      const prevVal = selRekapKelas.value || 'Semua';
-      selRekapKelas.innerHTML = `<option value="Semua">Semua Kelas</option>` + kelasUnik.map(k => `<option value="${k}">${k}</option>`).join('');
-      selRekapKelas.value = kelasUnik.includes(prevVal) ? prevVal : 'Semua';
-
       renderAbsensiCards();
-      renderRekapSiswa();
+      renderRekapKehadiran();
 
       document.getElementById('tableSiswa').innerHTML = siswa.map(s => {
         const waFmt = formatWA(s.no_wa_ortu);
@@ -1060,7 +1035,7 @@
             <td class="px-4 py-2.5 font-semibold">${s.nama_siswa}</td>
             <td class="px-4 py-2.5">${s.kelas}</td>
             <td class="px-4 py-2.5">${s.jenis_kelamin}</td>
-            <td class="px-4 py-2.5 font-mono">${waFmt ? `<a href="[https://wa.me/$](https://wa.me/$){waFmt}" target="_blank" class="text-emerald-600 hover:underline font-semibold">${s.no_wa_ortu}</a>` : '<span class="text-slate-400">Belum diisi</span>'}</td>
+            <td class="px-4 py-2.5 font-mono">${waFmt ? `<a href="https://wa.me/${waFmt}" target="_blank" class="text-emerald-600 hover:underline font-semibold">${s.no_wa_ortu}</a>` : '<span class="text-slate-400">Belum diisi</span>'}</td>
             <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">${s.status}</span></td>
             ${allowSiswa ? `
               <td class="px-4 py-2.5 text-center whitespace-nowrap">
@@ -1080,7 +1055,7 @@
           <td class="px-3 py-2.5 whitespace-nowrap">${a.tanggal}</td>
           <td class="px-3 py-2.5 font-semibold">${a.nama_siswa}</td>
           <td class="px-3 py-2.5">${a.kelas}</td>
-          <td class="px-3 py-2.5 whitespace-nowrap font-mono">${a.jam_datang || '-'}</td>
+          <td class="px-3 py-2.5 whitespace-nowrap">${a.jam_datang ? a.jam_datang + ' WITA' : '-'}</td>
           <td class="px-3 py-2.5"><span class="font-bold">${a.status}</span>${a.is_bolos === 'Ya' ? ' <span class="px-1.5 py-0.5 bg-red-100 text-red-700 rounded text-[10px] font-bold">BOLOS</span>' : ''}</td>
           <td class="px-3 py-2.5">${a.catatan_guru || '-'}${a.url_surat_izin ? ` <a href="${a.url_surat_izin}" target="_blank" class="text-blue-600 underline font-bold ml-1">[Bukti]</a>` : ''}</td>
         </tr>
@@ -1113,7 +1088,8 @@
       document.getElementById('overviewAlertList').innerHTML = alertHtml;
       document.getElementById('fullAlertList').innerHTML = alertHtml;
 
-      const rekapRows = kelasUnik.map(k => {
+      const kelasList = [...new Set(siswa.map(s => s.kelas))].sort();
+      const rekapRows = kelasList.map(k => {
         const sCount = siswa.filter(s => s.kelas === k).length;
         const aKelas = absensi.filter(a => a.kelas === k);
         return {
